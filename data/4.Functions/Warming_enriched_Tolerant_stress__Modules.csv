@@ -1,0 +1,245 @@
+,Module,Process,Category,KO,Function
+K00455,Carbon,,Organic degradation,K00455,dioxygenase
+K01183,Carbon,,Organic degradation,K01183,chitinase
+K01190,Carbon,,Organic degradation,K01190,glycosidase
+K01211,Carbon,,Organic degradation,K01211,glycosidase
+K04099,Carbon,,Organic degradation,K04099,gallate dioxygenase
+K00374,Nitrogen,,Dissimilatory nitrate reduction,K00374,nitrate reductase
+K02305,Nitrogen,,Denitrification,K02305,NO reductase
+K02448,Nitrogen,,Denitrification,K02448,NO reductase
+K02585,Nitrogen,,Nitrogen fixation,K02585,Nitrogen fxiation
+K02597,Nitrogen,,Nitrogen fixation,K02597,Nitrogen fxiation
+K01083,Phosphorus,,Organic phosphoester hydrolysis,K01083,phytase
+K01091,Phosphorus,,Organic phosphoester hydrolysis,K01091,phosphatase
+K01113,Phosphorus,,Organic phosphoester hydrolysis,K01113,alkaline phosphatase
+K16951,Sulfur,,Assimilatory sulfate reduction,K16951,sulfite reductase
+K13611,Plant growth promoting,,Disease resistance,K13611,"bacillaene biosynthesis, polyketide synthase / nonribosomal peptide synthetase PksJ/BaeJ"
+K13612,Plant growth promoting,,Disease resistance,K13612,bacillaene polyketide synthase PksL/BaeL
+K13613,Plant growth promoting,,Disease resistance,K13613,bacillaene PKS
+K13614,Plant growth promoting,,Disease resistance,K13614,"bacillaene biosynthesis, polyketide synthase / nonribosomal peptide synthetase PksN/BaeN"
+K13615,Plant growth promoting,,Disease resistance,K13615,bacillaene PKS
+K20087,Plant growth promoting,,Disease resistance,K20087,violacein
+K21103,Plant growth promoting,,Disease resistance,K21103,phenazine synthesis
+K01656,Plant growth promoting,,Hormone,K01656,tryptophan
+K13501,Plant growth promoting,,Hormone,K13501,tryptophan
+K14664,Plant growth promoting,,Hormone,K14664,IAA hydrolase
+K18886,Plant growth promoting,,Hormone,K18886,gibberellin methyltransferase
+K04758,Plant growth promoting,,Iron acquisition,K04758,iron transport
+K04759,Plant growth promoting,,Iron acquisition,K04759,iron transport
+K04781,Plant growth promoting,,Iron acquisition,K04781,salicylate synthase（siderophore）
+K16090,Plant growth promoting,,Iron acquisition,K16090,iron transport
+K02650,Plant growth promoting,,Plant microbe interation,K02650,Type IV pilus assembly protein
+K02656,Plant growth promoting,,Plant microbe interation,K02656,Type IV pilus assembly protein
+K02666,Plant growth promoting,,Plant microbe interation,K02666,Type IV pilus assembly protein
+K02674,Plant growth promoting,,Plant microbe interation,K02674,Type IV pilus assembly protein
+K03198,Plant growth promoting,,Plant microbe interation,K03198,"Type IV SS, T6SS"
+K03205,Plant growth promoting,,Plant microbe interation,K03205,"Type IV SS, T6SS"
+K03219,Plant growth promoting,,Plant microbe interation,K03219,"Type III secretion system,T3SS"
+K03222,Plant growth promoting,,Plant microbe interation,K03222,"Type III secretion system,T3SS"
+K03225,Plant growth promoting,,Plant microbe interation,K03225,"Type III secretion system,T3SS"
+K03226,Plant growth promoting,,Plant microbe interation,K03226,"Type III secretion system,T3SS"
+K03229,Plant growth promoting,,Plant microbe interation,K03229,"Type III secretion system,T3SS"
+K03230,Plant growth promoting,,Plant microbe interation,K03230,"Type III secretion system,T3SS"
+K04058,Plant growth promoting,,Plant microbe interation,K04058,"Type III secretion system,T3SS"
+K07344,Plant growth promoting,,Plant microbe interation,K07344,"Type IV SS, T6SS"
+K11891,Plant growth promoting,,Plant microbe interation,K11891,"Type VI SS, T6SS"
+K11892,Plant growth promoting,,Plant microbe interation,K11892,"Type VI SS, T6SS"
+K11895,Plant growth promoting,,Plant microbe interation,K11895,"Type VI SS, T6SS"
+K11902,Plant growth promoting,,Plant microbe interation,K11902,"Type VI SS, T6SS"
+K11909,Plant growth promoting,,Plant microbe interation,K11909,"Type VI SS, T6SS"
+K11918,Plant growth promoting,,Plant microbe interation,K11918,"Type VI SS, T6SS"
+K11919,Plant growth promoting,,Plant microbe interation,K11919,"Type VI SS, T6SS"
+K20266,Plant growth promoting,,Plant microbe interation,K20266,"Type IV SS, T6SS"
+K20527,Plant growth promoting,,Plant microbe interation,K20527,"Type IV SS, T6SS"
+K20528,Plant growth promoting,,Plant microbe interation,K20528,"Type IV SS, T6SS"
+K20531,Plant growth promoting,,Plant microbe interation,K20531,"Type IV SS, T6SS"
+K20532,Plant growth promoting,,Plant microbe interation,K20532,"Type IV SS, T6SS"
+K20533,Plant growth promoting,,Plant microbe interation,K20533,"Type IV SS, T6SS"
+K04338,Stress response,,Biofilm and colonization,K04338,curli (biofilm)
+K20952,Stress response,,Biofilm and colonization,K20952,biofilm regulator
+K01160,Stress response,,DNA repair,K01160,
+K03503,Stress response,,DNA repair,K03503,
+K03555,Stress response,,DNA repair,K03555,
+K03572,Stress response,,DNA repair,K03572,
+K03575,Stress response,,DNA repair,K03575,
+K03601,Stress response,,DNA repair,K03601,
+K03630,Stress response,,DNA repair,K03630,
+K03653,Stress response,,DNA repair,K03653,DNA glycosylase
+K03722,Stress response,,DNA repair,K03722,
+K05982,Stress response,,DNA repair,K05982,
+K07456,Stress response,,DNA repair,K07456,
+K10747,Stress response,,DNA repair,K10747,
+K10857,Stress response,,DNA repair,K10857,
+K10873,Stress response,,DNA repair,K10873,
+K00057,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K00057,
+K00895,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K00895,
+K01792,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K01792,
+K03841,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K03841,
+K07404,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K07404,
+K16305,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K16305,
+K19813,Stress response,Central carbon metabolism and glucose utilization,Energy metabolism reprogramming,K19813,
+K00184,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K00184,
+K00185,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K00185,
+K00346,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K00346,
+K00351,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K00351,
+K00534,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K00534,
+K02256,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K02256,
+K02262,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K02262,
+K02277,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K02277,
+K03614,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K03614,
+K03617,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K03617,
+K03878,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K03878,
+K03881,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K03881,
+K03934,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K03934,
+K05587,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K05587,
+K08352,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K08352,
+K08354,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K08354,
+K14126,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K14126,
+K15862,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K15862,
+K22339,Stress response,Restructuring of the respiratory chain and electron transport,Energy metabolism reprogramming,K22339,
+K03283,Stress response,,Heat shock or chaperone gene,K03283,蛋白折叠、抗热变性、ROS清除
+K03668,Stress response,,Heat shock or chaperone gene,K03668,heat shock protein HslJ
+K04079,Stress response,,Heat shock or chaperone gene,K04079,蛋白折叠、抗热变性、ROS清除
+K04083,Stress response,,Heat shock or chaperone gene,K04083,蛋白折叠、抗热变性、ROS清除
+K09507,Stress response,,Heat shock or chaperone gene,K09507,DnaJ homologs
+K09510,Stress response,,Heat shock or chaperone gene,K09510,DnaJ homologs
+K09511,Stress response,,Heat shock or chaperone gene,K09511,DnaJ homologs
+K09512,Stress response,,Heat shock or chaperone gene,K09512,DnaJ homologs
+K11187,Stress response,,Heat shock or chaperone gene,K11187,蛋白折叠、抗热变性、ROS清除
+K11940,Stress response,,Heat shock or chaperone gene,K11940,heat shock protein HspQ
+K00209,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00209,
+K00630,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00630,
+K00631,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00631,
+K00645,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00645,
+K00647,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00647,
+K00648,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00648,
+K00901,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K00901,
+K01961,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K01961,
+K02371,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K02371,
+K02372,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K02372,
+K08591,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K08591,
+K17103,Stress response,Fatty acids and membrane lipid remodeling,Membrane and envelope remodeling,K17103,
+K03455,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K03455,
+K04065,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K04065,
+K05559,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K05559,
+K05561,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K05561,
+K05568,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K05568,
+K06720,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K06720,
+K16053,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K16053,
+K22051,Stress response,"Ion homeostasis, osmotic pressure, and membrane transport",Membrane and envelope remodeling,K22051,
+K00979,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K00979,
+K01627,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K01627,
+K02517,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K02517,
+K02527,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K02527,
+K02841,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K02841,
+K02843,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K02843,
+K02849,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K02849,
+K03162,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K03162,
+K03270,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K03270,
+K04744,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K04744,
+K05790,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K05790,
+K06861,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K06861,
+K07091,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K07091,
+K07278,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K07278,
+K09774,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K09774,
+K09778,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K09778,
+K09800,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K09800,
+K11719,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K11719,
+K11720,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K11720,
+K12678,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K12678,
+K12894,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K12894,
+K12982,Stress response,"Lipopolysaccharide,envelope remodeling",Membrane and envelope remodeling,K12982,
+K01297,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K01297,
+K01447,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K01447,
+K01448,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K01448,
+K07102,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K07102,
+K07106,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K07106,
+K09001,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K09001,
+K13694,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K13694,
+K14054,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K14054,
+K16291,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K16291,
+K19234,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K19234,
+K19235,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K19235,
+K19236,Stress response,Polysaccharides and cell wall remodeling,Membrane and envelope remodeling,K19236,
+K01534,Stress response,,Metal resistance,K01534,高温常伴随土壤毒性变化
+K03325,Stress response,,Metal resistance,K03325,高温常伴随土壤毒性变化
+K07233,Stress response,,Metal resistance,K07233,高温常伴随土壤毒性变化
+K08364,Stress response,,Metal resistance,K08364,高温常伴随土壤毒性变化
+K11745,Stress response,,Osmotic stress,K11745,K?外排
+K11747,Stress response,,Osmotic stress,K11747,K?外排
+K11748,Stress response,,Osmotic stress,K11748,K?外排
+K13060,Stress response,,Osmotic stress,K13060,群体感应调控stress
+K20249,Stress response,,Osmotic stress,K20249,群体感应调控stress
+K00428,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K00428,ROS detoxification / redox buffering
+K00432,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K00432,ROS detoxification / redox buffering
+K03387,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K03387,ROS detoxification / redox buffering
+K03671,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K03671,ROS detoxification / redox buffering
+K03672,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K03672,ROS detoxification / redox buffering
+K04084,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K04084,ROS detoxification / redox buffering
+K07145,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K07145,ROS detoxification / redox buffering
+K07147,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K07147,ROS detoxification / redox buffering
+K08968,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K08968,ROS detoxification / redox buffering
+K11208,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K11208,ROS detoxification / redox buffering
+K21480,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K21480,ROS detoxification / redox buffering
+K22136,Stress response,ROS detoxification / redox buffering,Oxidative stress repair,K22136,ROS detoxification / redox buffering
+K10778,Stress response,Stress perception,Oxidative stress repair,K10778,
+K21746,Stress response,Stress perception,Oxidative stress repair,K21746,
+K05572,Stress response,,Oxidative stress repair,K05572,
+K05573,Stress response,,Oxidative stress repair,K05573,
+K05577,Stress response,,Oxidative stress repair,K05577,
+K05804,Stress response,,Oxidative stress repair,K05804,
+K12262,Stress response,,Oxidative stress repair,K12262,
+K22393,Stress response,,Oxidative stress repair,K22393,
+K22394,Stress response,,Oxidative stress repair,K22394,
+K03772,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K03772,FKBP-type peptidyl-prolyl cis-trans isomerase FkpA
+K03773,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K03773,
+K03797,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K03797,
+K08675,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K08675,
+K08676,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K08676,
+K10277,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K10277,
+K13275,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K13275,
+K13276,Stress response,Protein homeostasis / heat-shock module,Protein homeostasis,K13276,
+K01932,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K01932,
+K01991,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K01991,
+K06214,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K06214,
+K12548,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K12548,
+K13586,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K13586,
+K13688,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K13688,
+K16554,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K16554,
+K19421,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K19421,
+K20988,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K20988,
+K20999,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K20999,
+K21003,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K21003,
+K21007,Stress response,Biofilm / EPS / surface attachment,Survival strategy module,K21007,
+K06283,Stress response,Dormancy / Sporulation,Survival strategy module,K06283," putative DeoR family transcriptional regulator, stage III sporulation protein D"
+K06289,Stress response,Dormancy / Sporulation,Survival strategy module,K06289, spore germination protein AB
+K06292,Stress response,Dormancy / Sporulation,Survival strategy module,K06292, spore germination protein BB
+K06399,Stress response,Dormancy / Sporulation,Survival strategy module,K06399, stage IV sporulation protein B 
+K06409,Stress response,Dormancy / Sporulation,Survival strategy module,K06409, stage V sporulation protein B
+K03731,Stress response,Osmolyte / Solutes,Survival strategy module,K03731, trehalose 6-phosphate phosphorylase 
+K13058,Stress response,Osmolyte / Solutes,Survival strategy module,K13058, mannosylfructose-phosphate synthase 
+K21349,Stress response,Osmolyte / Solutes,Survival strategy module,K21349, glucosylglycerate synthase 
+K00575,Stress response,Population behavior and environmental perception,Survival strategy module,K00575, chemotaxis protein methyltransferase CheR 
+K02557,Stress response,Population behavior and environmental perception,Survival strategy module,K02557, chemotaxis protein MotB
+K03410,Stress response,Population behavior and environmental perception,Survival strategy module,K03410, chemotaxis protein CheC
+K10910,Stress response,Population behavior and environmental perception,Survival strategy module,K10910, autoinducer 2-binding periplasmic protein LuxP
+K13486,Stress response,Population behavior and environmental perception,Survival strategy module,K13486, chemotaxis protein methyltransferase WspC
+K13487,Stress response,Population behavior and environmental perception,Survival strategy module,K13487, methyl-accepting chemotaxis protein WspA
+K13489,Stress response,Population behavior and environmental perception,Survival strategy module,K13489, chemotaxis-related protein WspD
+K18096,Stress response,Population behavior and environmental perception,Survival strategy module,K18096, acyl-homoserine lactone synthase 
+K18098,Stress response,Population behavior and environmental perception,Survival strategy module,K18098,
+K19731,Stress response,Population behavior and environmental perception,Survival strategy module,K19731,
+K07037,Stress response,Second messenger signaling,Survival strategy module,K07037,
+K18672,Stress response,Second messenger signaling,Survival strategy module,K18672,
+K21020,Stress response,Second messenger signaling,Survival strategy module,K21020,
+K21205,Stress response,Second messenger signaling,Survival strategy module,K21205,
+K07334,Stress response,Toxin–antitoxin systems,Survival strategy module,K07334,
+K07339,Stress response,Toxin–antitoxin systems,Survival strategy module,K07339,
+K07746,Stress response,Toxin–antitoxin systems,Survival strategy module,K07746,
+K13655,Stress response,Toxin–antitoxin systems,Survival strategy module,K13655,
+K18828,Stress response,Toxin–antitoxin systems,Survival strategy module,K18828,
+K19092,Stress response,Toxin–antitoxin systems,Survival strategy module,K19092,
+K19166,Stress response,Toxin–antitoxin systems,Survival strategy module,K19166,
+K21498,Stress response,Toxin–antitoxin systems,Survival strategy module,K21498,
+K02860,Stress response,Protein homeostasis / heat-shock module,Translation and ribosomal homeostasis,K02860,
+K06020,Stress response,Protein homeostasis / heat-shock module,Translation and ribosomal homeostasis,K06020,

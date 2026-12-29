@@ -1,0 +1,70 @@
+,level1,level2,level3,pathway_id,KO,gene,KO_name,Module,Category
+K00955,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00955,cysNC, bifunctional enzyme CysN/CysC ,Sulfur,Assimilatory sulfate reduction
+K00956,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00956,cysN, sulfate adenylyltransferase subunit 1 ,Sulfur,Assimilatory sulfate reduction
+K00957,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00957,cysD, sulfate adenylyltransferase subunit 2 ,Sulfur,Assimilatory sulfate reduction
+K00958,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00958,"sat, met3", sulfate adenylyltransferase ,Sulfur,Assimilatory sulfate reduction
+K00988,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00988,APA1_2, sulfate adenylyltransferase (ADP) / ATP adenylyltransferase ,Sulfur,Assimilatory sulfate reduction
+K00390,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00390,cysH, phosphoadenosine phosphosulfate reductase ,Sulfur,Assimilatory sulfate reduction
+K00394,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00394,aprA," adenylylsulfate reductase, subunit A ",Sulfur,Dissimilatory sulfur reduction and oxidation
+K00395,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K00395,aprB," adenylylsulfate reductase, subunit B ",Sulfur,Dissimilatory sulfur reduction and oxidation
+K17734,Brite Hierarchies,Protein families: metabolism,Peptidases and inhibitors ,BR:ko01002,K17734,aprX, serine protease AprX ,Sulfur,Dissimilatory sulfur reduction and oxidation
+K01011,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K01011,"TST, MPST, sseA", thiosulfate/3-mercaptopyruvate sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K02439,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K02439,glpE, thiosulfate sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K03972,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K03972,pspE, thiosulfate sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K03151,Metabolism,Metabolism of cofactors and vitamins,Thiamine metabolism ,PATH:ko00730,K03151,thiI, tRNA uracil 4-sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K21027,Brite Hierarchies,Protein families: genetic information processing,Transfer RNA biogenesis ,BR:ko03016,K21027,"TRMU, SLM3", tRNA-5-taurinomethyluridine 2-sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K21947,Brite Hierarchies,Protein families: genetic information processing,Transfer RNA biogenesis ,BR:ko03016,K21947,ttuA, tRNA-5-methyluridine54 2-sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K15631,Metabolism,Metabolism of cofactors and vitamins,Folate biosynthesis ,PATH:ko00790,K15631,ABA3, molybdenum cofactor sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K11996,Genetic Information Processing,"Folding, sorting and degradation",Sulfur relay system ,PATH:ko04122,K11996,"MOCS3, UBA4", adenylyltransferase and sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K00566,Genetic Information Processing,"Folding, sorting and degradation",Sulfur relay system ,PATH:ko04122,K00566,"mnmA, trmU", tRNA-uridine 2-sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K21028,Genetic Information Processing,"Folding, sorting and degradation",Sulfur relay system ,PATH:ko04122,K21028,ynjE, molybdopterin synthase sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K21147,Genetic Information Processing,"Folding, sorting and degradation",Sulfur relay system ,PATH:ko04122,K21147,"moeZR, moeBR", sulfur-carrier protein adenylyltransferase/sulfurtransferase ,Sulfur,Link between inorganic and organic sulfur transformation
+K15372,Metabolism,Metabolism of other amino acids,beta-Alanine metabolism ,PATH:ko00410,K15372,toa, taurine---2-oxoglutarate transaminase ,Sulfur,Organic sulfur transformation
+K22303,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K22303,atsK, alkyl sulfatase ,Sulfur,Organic sulfur transformation
+K01133,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K01133,betC, choline-sulfatase ,Sulfur,Organic sulfur transformation
+K01138,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K01138,K01138, uncharacterized sulfatase ,Sulfur,Organic sulfur transformation
+K12374,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K12374,ARSD_F_H, arylsulfatase D/F/H ,Sulfur,Organic sulfur transformation
+K12375,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K12375,ARSI_J, arylsulfatase I/J ,Sulfur,Organic sulfur transformation
+K12376,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K12376,ARSK, arylsulfatase K ,Sulfur,Organic sulfur transformation
+K14607,Not Included in Pathway or Brite,Unclassified: metabolism,Enzymes with EC numbers,,K14607,SULF, extracellular sulfatase Sulf ,Sulfur,Organic sulfur transformation
+K18222,Brite Hierarchies,Protein families: signaling and cellular processes,Exosome ,BR:ko04147,K18222,ARSE, arylsulfatase E ,Sulfur,Organic sulfur transformation
+K12381,Cellular Processes,Transport and catabolism,Lysosome biogenesis ,PATH:ko04142,K12381,ARSG, arylsulfatase G ,Sulfur,Organic sulfur transformation
+K01130,Metabolism,Lipid metabolism,Sphingolipid metabolism ,PATH:ko00600,K01130,"atsA, aslA", arylsulfatase ,Sulfur,Organic sulfur transformation
+K01134,Metabolism,Lipid metabolism,Sphingolipid metabolism ,PATH:ko00600,K01134,ARSA, arylsulfatase A ,Sulfur,Organic sulfur transformation
+K03119,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K03119,tauD, taurine dioxygenase ,Sulfur,Organic sulfur transformation
+K04091,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K04091,"ssuD, msuD", alkanesulfonate monooxygenase ,Sulfur,Organic sulfur transformation
+K17285,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17285,SELENBP1, methanethiol oxidase ,Sulfur,Organic sulfur transformation
+K21310,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K21310,mddA, methanethiol S-methyltransferase ,Sulfur,Organic sulfur transformation
+K00485,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K00485,FMO, dimethylaniline monooxygenase (N-oxide forming) / hypotaurine monooxygenase ,Sulfur,Organic sulfur transformation
+K03851,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K03851,tpa, taurine-pyruvate aminotransferase ,Sulfur,Organic sulfur transformation
+K07255,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K07255,tauX, taurine dehydrogenase small subunit ,Sulfur,Organic sulfur transformation
+K07256,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K07256,tauY, taurine dehydrogenase large subunit ,Sulfur,Organic sulfur transformation
+K03852,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K03852,xsc, sulfoacetaldehyde acetyltransferase ,Sulfur,Organic sulfur transformation
+K15373,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K15373,isfD, sulfoacetaldehyde reductase ,Sulfur,Organic sulfur transformation
+K15515,Metabolism,Metabolism of other amino acids,Taurine and hypotaurine metabolism ,PATH:ko00430,K15515,sauS, sulfoacetaldehyde dehydrogenase ,Sulfur,Organic sulfur transformation
+K22295,Brite Hierarchies,Protein families: genetic information processing,Transcription factors ,BR:ko03000,K22295,K22295," TetR/AcrR family transcriptional regulator, repressor for neighboring sulfatase",Sulfur,Organic sulfur transformation
+K01131,Metabolism,Lipid metabolism,Steroid hormone biosynthesis ,PATH:ko00140,K01131,STS, steryl-sulfatase ,Sulfur,Organic sulfur transformation
+K01136,Metabolism,Glycan biosynthesis and metabolism,Glycosaminoglycan degradation ,PATH:ko00531,K01136,IDS, iduronate 2-sulfatase ,Sulfur,Organic sulfur transformation
+K01135,Metabolism,Glycan biosynthesis and metabolism,Glycosaminoglycan degradation ,PATH:ko00531,K01135,ARSB, arylsulfatase B ,Sulfur,Organic sulfur transformation
+K01132,Metabolism,Glycan biosynthesis and metabolism,Glycosaminoglycan degradation ,PATH:ko00531,K01132,GALNS, N-acetylgalactosamine-6-sulfatase ,Sulfur,Organic sulfur transformation
+K01137,Metabolism,Glycan biosynthesis and metabolism,Glycosaminoglycan degradation ,PATH:ko00531,K01137,GNS, N-acetylglucosamine-6-sulfatase ,Sulfur,Organic sulfur transformation
+K15551,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K15551,tauA, taurine transport system substrate-binding protein,Sulfur,Organic sulfur transformation
+K15552,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K15552,tauC, taurine transport system permease protein,Sulfur,Organic sulfur transformation
+K10831,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K10831,tauB, taurine transport system ATP-binding protein ,Sulfur,Organic sulfur transformation
+K13632,Human Diseases,Drug resistance: antimicrobial,Cationic antimicrobial peptide (CAMP) resistance ,PATH:ko01503,K13632,marA," AraC family transcriptional regulator, mar-sox-rob regulon activator",Sulfur,Sox systems
+K17226,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17226,soxY, sulfur-oxidizing protein SoxY,Sulfur,Sox systems
+K17227,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17227,soxZ, sulfur-oxidizing protein SoxZ,Sulfur,Sox systems
+K17225,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17225,soxC, sulfane dehydrogenase subunit SoxC,Sulfur,Sox systems
+K13631,Brite Hierarchies,Protein families: genetic information processing,Transcription factors ,BR:ko03000,K13631,soxS," AraC family transcriptional regulator, mar-sox-rob regulon activator",Sulfur,Sox systems
+K05804,Brite Hierarchies,Protein families: genetic information processing,Transcription factors ,BR:ko03000,K05804,rob," AraC family transcriptional regulator, mar-sox-rob regulon activator",Sulfur,Sox systems
+K13639,Brite Hierarchies,Protein families: genetic information processing,Transcription factors ,BR:ko03000,K13639,soxR," MerR family transcriptional regulator, redox-sensitive transcriptional activator SoxR",Sulfur,Sox systems
+K21307,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K21307,soeA, sulfite dehydrogenase (quinone) subunit SoeA ,Sulfur,Sulfur oxidation
+K21308,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K21308,soeB, sulfite dehydrogenase (quinone) subunit SoeB,Sulfur,Sulfur oxidation
+K21309,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K21309,soeC, sulfite dehydrogenase (quinone) subunit SoeC,Sulfur,Sulfur oxidation
+K17218,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17218,sqr, sulfide:quinone oxidoreductase ,Sulfur,Sulfur oxidation
+K17725,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K17725,ETHE1, sulfur dioxygenase ,Sulfur,Sulfur oxidation
+K16936,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K16936,doxA, thiosulfate dehydrogenase (quinone) small subunit ,Sulfur,Sulfur oxidation
+K16937,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K16937,doxD, thiosulfate dehydrogenase (quinone) large subunit ,Sulfur,Sulfur oxidation
+K19713,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K19713,tsdA, thiosulfate dehydrogenase ,Sulfur,Sulfur oxidation
+K08352,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K08352,"phsA, psrA", thiosulfate reductase / polysulfide reductase chain A ,Sulfur,Sulfur reduction
+K08354,Metabolism,Energy metabolism,Sulfur metabolism ,PATH:ko00920,K08354,phsC, thiosulfate reductase cytochrome b subunit,Sulfur,Sulfur reduction

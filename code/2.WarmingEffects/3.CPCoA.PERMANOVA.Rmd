@@ -1,0 +1,239 @@
+---
+title: "Constrained PCoA"
+author: "Jipeng Luo"
+date: "2026-12-18"
+output: pdf_document
+---
+
+## Calculating UniFrac distance and plot constrained PCoA (CPCoA)
+
+# Load packages
+
+```{r}
+library(GUniFrac)
+library(vegan)
+library(ape)
+library(ggplot2)
+library(phangorn)
+```
+
+
+# Calculating weighted and unweighted UniFrac distance
+
+```{r}
+otu_tab <- read.csv("./Output/ASV_table_filtered_unrarefied.csv", row.names = 1, header = T)
+Tree <- read.tree("./Output/rooted_tree_filtered_unrarefied.nwk")
+Tree1 <- midpoint(Tree)
+otu_tab <- as.data.frame(t(otu_tab))
+otu_tab_rff <- Rarefy(otu_tab)$otu.tab.rff
+rowSums(otu_tab_rff)
+unifracs <- GUniFrac(otu_tab_rff, Tree1, alpha=c(0, 0.5, 1))$unifracs
+
+dw <- unifracs[, , "d_1"]		    # Weighted UniFrac
+du <- unifracs[, , "d_UW"]		  # Unweighted UniFrac
+dv <- unifracs[, , "d_VAW"]		  # Variance adjusted weighted UniFrac
+d0 <- unifracs[, , "d_0"]     	# GUniFrac with alpha 0
+d5 <- unifracs[, , "d_0.5"]   	# GUniFrac with alpha 0.5
+write.csv(as.matrix(dw), file = "./Output/Weighted UniFrac_filtered_unrarefied.csv")
+write.csv(as.matrix(du), file = "./Output/Unweighted UniFrac_filtered_unrarefied.csv")
+```
+
+
+# Perform PERMANOVA based on Bray-Curtis dissimilarity
+
+```{r}
+spe <- read.csv("./Output/ASV_table_2%_20.csv",header = T,row.names = 1)
+
+# Calculate Bray-Curtis dissimilarity
+spe.bray <- vegdist(t(spe), "bray")
+head(spe.bray)
+write.csv(as.matrix(spe.bray), file = "./Output/Bray_Curtis_2%_20.csv")
+
+# PERMANOVA
+design01 <- read.csv("../../data/2.WarmingEffects/Design_78.csv", header = T, row.names = 1, stringsAsFactors = F)
+dw01 <- read.csv("./Output/Bray_Curtis_2%_20.csv", header=T, row.names=1, stringsAsFactors=F) # Bray_Curtis.distance,
+
+# remove original soil, unplanted soil, WT
+design <- subset(design01, Genotype != "original.soil"& Genotype != "Unplanted.soil" & Genotype != "WT")
+dw <- dw01[rownames(design), rownames(design)]
+adonis2(dw ~ Temperature*Genotype, data = design, permutations = 999)
+# Temperature, R2 = 0.21***; Genotype, R2 = 0.13***; Interaction：R2 = 0.10**
+
+
+# remove original soil and WT
+design <- subset(design01, Genotype != "original.soil" & Genotype != "WT")
+dw <- dw01[rownames(design), rownames(design)]
+adonis2(dw ~ Temperature*Genotype, data = design, permutations = 999)
+```
+
+
+# Perform PERMANOVA based on weighted UniFrac
+# The result shows that PERMANOVA results are consistent across Bray-Curtis and weighted UniFrac distance
+
+```{r}
+# PERMANOVA ~ weighted.unifrac
+design01 <- read.csv("../../data/2.WarmingEffects/Design_78.csv", header = T, row.names = 1, stringsAsFactors = F)
+dw01 <- read.csv("./Output/Weighted UniFrac_filtered_unrarefied.csv", header=T, row.names=1, stringsAsFactors=F) # Bray_Curtis.distance, 
+
+# remove original soil, unplanted soil, WT
+design <- subset(design01, Genotype != "original.soil"& Genotype != "Unplanted.soil" & Genotype != "WT")
+dw <- dw01[rownames(design), rownames(design)]
+adonis2(dw ~ Temperature*Genotype, data = design, permutations = 999)
+# Temperature, R2 = 0.23***; Genotype, R2 = 0.13***; Interaction：R2 = 0.10**
+
+
+# remove original soil and WT
+design <- subset(design01, Genotype != "original.soil" & Genotype != "WT")
+dw <- dw01[rownames(design), rownames(design)]
+adonis2(dw ~ Temperature*Genotype, data = design, permutations = 999)
+```
+
+
+# A proportional bar chart shows the magnitude of the two factors and their interaction effects
+
+```{r}
+# Variation explained
+df <- c(0.23, 0.13, 0.10, 0.54)
+dx <- c("Temperature","Genotype","T x G","Residual")
+dd <- data.frame(variation = df, factor = dx)
+dd$factor <- factor(dd$factor, levels = c("Residual","T x G","Genotype","Temperature"))
+colors <- c("Temperature"="#ee8961","Genotype"="#f8c073","T x G"="#fcdbc6","Residual"="gray95")
+
+theme_set(theme_bw())
+p1 <- ggplot(dd, aes(x = "", y = variation, fill = factor)) +
+  geom_col(width = 0.6) +
+  ylab("Variation explained (%)") + xlab("") + 
+  scale_fill_manual(values = colors) +
+  scale_y_continuous(limits = c(0, 0.50), breaks = seq(0, 0.50, 0.10),
+                     labels = c("0","0.10","0.20","0.30","0.40","0.50")) +
+  theme(panel.border = element_blank(), 
+        axis.text.x = element_text(size = 18, colour="black", angle = 0, hjust = 1, vjust = 1),
+        axis.text.y = element_text(size = 18, colour="black"),
+        axis.title = element_text(size = 18), axis.line = element_line(size = 1),
+        legend.text = element_text(size = 18),
+        strip.text = element_text(size = 18),
+        panel.grid = element_blank(),
+        panel.background = element_rect(color ="black",size= .8),
+        legend.title = element_blank())
+p1
+ggsave("./Output/Variation explained_weighted UniFrac.pdf", p1, width = 4.2, height = 6)
+```
+
+
+# Analysis of beta-diversity using constrained PCoA (CPCoA)
+
+```{r}
+# cleanup
+rm(list=ls())
+
+# load functions
+source("cpcoa.plot.func.R")
+
+# input files
+
+# QIIME mapping
+design.file <- "../../data/2.WarmingEffects/Design_78.csv"
+# OTU taxonomy
+taxonomy.file <- "./Output/Taxonomy_filtered_unrarefied.csv"
+# OTU count table
+count.matrix.file <- "./Output/ASV_table_filtered_unrarefied.csv"
+# UniFrac distance matrices
+wunifrac.file <- "./Output/Weighted UniFrac_filtered_unrarefied.csv"
+uwunifrac.file <- "./Output/Unweighted UniFrac_filtered_unrarefied.csv"
+
+# load the design table, the taxonomy information,
+# the count table and distance matrices from QIIME
+d01 <- read.csv(file=design.file, header=T, row.names = 1)
+d <- subset(d01, Genotype %in% c("wdl4.2","phyB.9","double.mutant","pif4.101"))
+d <- data.frame(Genotype = d$Genotype,
+                Temperature = d$Temperature,
+                row.names=rownames(d))
+
+count_matrix01 <- read.table(file = count.matrix.file, sep=",", header = T, row.names = 1)
+count_matrix02 <- count_matrix01[,rownames(d)]
+count_matrix <- count_matrix02[rowSums(count_matrix02)>5,]
+count_matrix <- t(count_matrix)
+taxonomy01 <- read.table(file = taxonomy.file, fill=T, header=T, sep=",",row.names = 1)
+taxonomy <- taxonomy01[colnames(count_matrix),]
+table(taxonomy$Phylum)
+
+
+dim(count_matrix)
+wunifrac <- read.csv(wunifrac.file, header = T, row.names = 1)
+uwunifrac <- read.csv(uwunifrac.file, header = T, row.names = 1)
+
+# apply transformations to OTU count table
+matrix_log_transformed <- log_transform(count_matrix, threshold = 2)
+dim(matrix_log_transformed)
+
+# match(), The function matches objects that appear in both columns of the table
+count_matrix <- count_matrix[, match(colnames(matrix_log_transformed), colnames(count_matrix))]
+matrix_w_transformed <- wisconsin_transform(count_matrix)
+dim(matrix_w_transformed)
+
+# generate subsetsfor genotype-constrained PCoA
+# only "wdl4.2","phyB.9","double.mutant","pif4.101"
+t_nosoil <- matrix_log_transformed
+d_nosoil <- d
+
+wunifrac_nosoil <- wunifrac
+uwunifrac_nosoil <- uwunifrac
+
+
+# CPCoA + compartment and genotype using bray-curtis distance
+
+sqrt_transform <- T
+
+# After accounting for the effects of temperature, does plant genotype explain significant variation in microbial community composition?
+# Perform constrained PCoA
+capscale.genotype <- capscale(t_nosoil ~ Genotype + Condition(Temperature),
+                              data=d_nosoil, add=F, sqrt.dist=sqrt_transform, dist="bray")
+
+capscale.temp <- capscale(t_nosoil ~ Temperature + Genotype,
+                          data=d_nosoil, add=F, sqrt.dist=sqrt_transform, dist="bray")
+
+# ANOVA-like permutation analysis
+# anova.cca is a vegan wrapper for CCA, which uses the function permutest
+
+perm_anova.genotype <- anova.cca(capscale.genotype)
+print(perm_anova.genotype)
+perm_anova.temp <- anova.cca(capscale.temp)
+print(perm_anova.temp)
+
+# generate variability tables and calculate confidence intervals for the variance
+var_tbl.geno <- variability_table(capscale.genotype)
+cap_var.geno <- cap_var_props(capscale.genotype)
+ci.geno <- cca_ci(capscale.genotype) 
+
+var_tbl.temp <- variability_table(capscale.temp)
+cap_var.temp <- cap_var_props(capscale.temp)
+ci.temp <- cca_ci(capscale.temp) 
+
+# extract the weighted average (sample) scores
+wa.geno <- capscale.genotype$CCA$wa
+wa.temp <- capscale.temp$CCA$wa
+
+# extract OTU scores from CCA object
+otu.scores.geno <- capscale.genotype$CCA$v[, 1:2]
+otu.scores.temp <- capscale.temp$CCA$v[, 1:2]
+
+# extract centroids of constrained factor
+centroids.geno <- capscale.genotype$CCA$centroids[, 1:2]
+centroids.temp <- capscale.temp$CCA$centroids[, 1:2]
+
+
+#  plot CPCoA (Temperature scores) -- four genotypes under two temperatures
+plot_cap(p=wa.temp, d=d_nosoil, col_var=c("wdl4.2","phyB.9","double.mutant","pif4.101"),
+         pch_var=c("Ambient","Warming"),
+         col_comp=c("Genotype","Genotype","Genotype","Genotype"),
+         pch_comp=c("Temperature", "Temperature"), 
+         shapes = c(16,17),     # filled circel, ambient;  filled triangle, warming
+         colors=c("#F8766D","#A58AFF","#05AA7F","#05B4DD"),
+         file_name= "./Output/Fig. 2d_Bray Curtis-by Genotype ~ Temp.pdf",
+         svg=F, constraint="Bray-constrained by Temperature",
+         ci=ci.temp, var_tbl=var_tbl.temp,
+         cap_var=cap_var.temp, perm_anova=perm_anova.temp,
+         cex.main=1, cex= 2)
+```
+
+

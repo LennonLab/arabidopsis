@@ -1,0 +1,1001 @@
+---
+title: "Relative abundance"
+author: "Jipeng Luo"
+date: "2026-12-18"
+output: pdf_document
+---
+
+# Calculation of relative abundance of the top 30 genera
+
+# Load packages and functions 
+
+```{r}
+library(ggplot2)
+library(ggdendro)
+library(phyloseq)
+library(tidyverse)
+library(ggtree)
+library( ggstance)
+library(stringr)
+library(ggnewscale)
+
+
+vegan_otu <- function(physeq) {
+           OTU = otu_table(physeq)
+           if(taxa_are_rows(OTU)){
+             OTU = t(OTU)
+ }
+           return(as(OTU, "matrix"))
+}
+
+vegan_tax <-  function(physeq){
+  tax <-  tax_table(physeq)
+  
+  return(as(tax,"matrix"))
+}
+```
+
+
+# Import abundance data
+
+```{r}
+metadata1 <- read.csv("../../data/2.WarmingEffects/Design_78.csv", header = T, row.names = 1)
+metadata <- subset(metadata1, Genotype!= "original.soil") # & Genotype!= "Unplanted.soil"
+
+otutab1 <- read.csv("./Output/ASV_table_filtered_unrarefied.csv", row.names = 1, header = T) #taxa in row, samples in column;
+#otutab <- otutab1[which(grepl("Root", colnames(otutab1)))]
+otutab <- otutab1[ ,rownames(metadata)]
+
+taxonomy <- read.csv("./Output/Taxonomy_filtered_unrarefied.csv",row.names = 1, header = T)
+# Extract only those ID present in common between the two tables
+
+#####################################################
+physeq <- phyloseq(sample_data(metadata),
+              otu_table(as.matrix(otutab), 
+              taxa_are_rows = TRUE), 
+              tax_table(as.matrix(taxonomy)))
+
+ps2 <- physeq
+# bad.order <- c("Chloroplast")
+# ps1 = subset_taxa(physeq, !Order %in% bad.order)
+ps1_rela <- transform_sample_counts(ps2, function(x) x / sum(x))
+# export OTU table  ##########################################
+otu = as.data.frame(t(vegan_otu(ps1_rela)))
+otu[1:5,1:5]
+
+unif = phyloseq::distance(ps1_rela, method="bray") 
+#unif = phyloseq::distance(ps1_rela.e, method="wunifrac")
+
+hc <- hclust(unif, method = "ward.D")
+plot(hc)  # width = 14.5, height = 5
+
+clus <- cutree(hc, 3)
+d = data.frame(label = names(clus), member = factor(clus))
+
+map = as.data.frame(sample_data(ps2))
+
+dd = merge(d, map, by = "row.names", all = F)
+row.names(dd) = dd$Row.names
+dd$Row.names = NULL
+dd[1:5,]
+
+colors <-  c("wdl4.2"="#F8766D", "phyB.9"="#A58AFF","double.mutant"="#05AA7F","pif4.101"="#05B4DD","WT"="#FB61D7",
+             "Unplanted.soil"="#C49A00","original.soil"="#B7DB21")
+ 
+p1  = ggtree(hc) %<+% dd +
+  geom_tippoint(size=3, aes(color = Genotype, shape = Temperature, x=x)) +
+  #geom_tiplab(aes(label= Species), size=3, hjust=.5) +
+  geom_tiplab(aes(color = Genotype, x = x*1.5), hjust = 1.5) + 
+  scale_color_manual(values = colors)
+  # theme_dendrogram(plot.margin=margin(6,6,80,6))
+p1
+#ggsave("Clustering tree.pdf", p1, width = 7.3, height = 9.5)
+
+# 
+i = ps2     
+j = "Genus" 
+rep = 6     # No. of replicate
+Top = 27    
+tran = TRUE
+
+
+# psdata <- i %>% tax_glom(taxrank = j)
+psdata <- tax_glom(ps2, taxrank = "Genus")
+
+if (tran == TRUE) {
+  psdata = psdata%>% transform_sample_counts(function(x) {x/sum(x)} )
+}
+
+otu = otu_table(psdata)
+tax = tax_table(psdata)
+tax[1:5,1:5]
+
+
+for (i in 1:dim(tax)[1]) {
+  if (row.names(tax)[i] %in% names(sort(rowSums(otu), decreasing = TRUE)[1:Top])) {
+    tax[i,j] =tax[i,j]
+  } else {
+    tax[i,j]= "Other"
+  }
+}
+tax_table(psdata)= tax
+# transform into table
+Taxonomies <- psdata %>% psmelt()
+# head(Taxonomies)
+Taxonomies$Abundance = Taxonomies$Abundance*100
+# colnames(Taxonomies)[1] = "id"
+Taxonomies$OTU = NULL
+colnames(Taxonomies)[1] = "id"
+```
+
+
+
+```{r}
+p2 <- p1 + new_scale_fill()
+p2
+p3 <- facet_plot(p2, panel = 'Stacked Barplot', data = Taxonomies, 
+                 geom = geom_barh, mapping = aes(x=Abundance, fill=as.factor(Genus)),
+                 color = "black", stat = 'identity')
+p3
+
+# Relative abundance
+df <- aggregate(Taxonomies$Abundance, by=list(Taxonomies$Genus), FUN=mean)
+df <- df[order(df$x, decreasing = TRUE), ]
+df
+
+table(taxonomy$Phylum)
+phylum.colors <- c("Acidobacteriota"="#9259D3","Actinobacteriota"="#25a9fd","Bacteroidota"="#ff0000",
+"Chloroflexi"="#D605C7","Cyanobacteria"="OliveDrab1","Firmicutes"="#008900","Myxococcota"="#997F13",
+"Planctomycetota"="#F7E006","Proteobacteria"="#0000ff","Verrucomicrobiota"="#F49A22","Other"="gray71",
+"Patescibacteria"="DodgerBlue","Gemmatimonadota"="Cyan","Fusobacteriota"="#66CD00",
+"Opisthokonta"="#00EE00","WPS-2"="#FFB5C5","Unassigned"="#1E90FF")
+
+class.colors <- c("Acidobacteria"="#EE6363","Actinobacteria"="#F2A136","Alphaproteobacteria"="#25A9FD",
+ "Gemmatimonadetes"="DarkOrchid", "Bacteroidetes"="#d09cfa","Betaproteobacteria"="#EEEE00",  # "#f2e51a"
+ "Candidatus_Saccharibacteria"="#FA8072","Cyanobacteria/Chloroplast"="ForestGreen","Firmicutes"="Turquoise2",
+ "Gammaproteobacteria"="#7DD86F","Planctomycetes"="Chartreuse2","Verrucomicrobia"="#228B22","Other"="#8C8C8C")
+
+pp <- p3 + scale_fill_manual(values = phylum.colors) 
+pp + coord_flip()
+
+theme_set(theme_bw())
+p4 <- ggplot(Taxonomies, aes(x = id, y = Abundance, fill = Class)) +
+            geom_bar(position = "stack", stat='identity', colour="black") + 
+            #scale_fill_manual(values = phylum.colors) +
+            theme(axis.text.x = element_text(angle = 45, size = 14),
+                  panel.grid = element_blank())
+
+p4
+#ggsave("./Output/Phylum_abundance_across_all_samples.pdf", width = 14, height = 7)
+#write.csv(Taxonomies, file = "./Output/Relative_abundance_Phylum格.csv")
+```
+
+
+
+```{r}
+# Calculate mean abundance by genus across groups
+df_mean <- aggregate(Abundance ~ Genus + Temperature + Group2, data = Taxonomies, FUN = mean)
+# Sort from largest to smallest
+df_mean01 <- df_mean[order(-df_mean$Abundance), ]
+df_mean01
+write.csv(df_mean01, file = "./Output/Relative.abundance_top_20.Genus.csv")
+
+
+library(dplyr)
+df_mean02 <- read.csv("./Output/Relative.abundance_top_20.Genus.csv", header = T, row.names = 1)
+table(df_mean02$Group2)
+
+color.genus <- c("Chthoniobacter"="#d85391","Pseudomonas"="#36aca7","Paenibacillus"="#8cc7df","Bacillus"="#8770ab",
+"Candidatus_Xiphinematobacter"="#e6818a","Tumebacillus"="#6cb757","67-14"="#f4de99","Candidatus_Udaeobacter"="#33ab5e",
+"Allorhizobium-Neorhizobium-Pararhizobium-Rhizobium"="#b7d18d","Sericytochromatia"="#3e80ac","Devosia"="#d88a8b",
+"YC-ZSS-LKJ147"="#b894c0","Pirellula"="#f2d042","Flavobacterium"="#c5e7ea","Pedobacter"="#9ea14b","Ammoniphilus"="#4c7ba3",
+"Vicinamibacteraceae"="#f6d8b8","Sphingomonas"="#9fd3aa","Bryobacter"="#9fbbdf","Mycobacterium"="#e0a73e","Other"="gray40")
+
+# a indicates 'ambient, and w indicates 'warming'.
+df_mean02$Group <- factor(df_mean02$Group, levels = c("wdl4.a","wdl4.w","phyB.a","phyB.w","double.a","double.w",
+                         "pif.a","pif.w","WT.a","WT.w","Unplanted.a","Unplanted.w"))
+df_mean02$Group2<-factor(df_mean02$Group2, levels = c("Sensitive.a","Sensitive.w",
+                 "Tolerant.a","Tolerant.w","WT.a","WT.w","Unplanted.a","Unplanted.w"))
+
+# Step 1：Calculate the abundance used for sorting in the data
+df_plot <- df_mean02 %>%
+  group_by(Genus) %>%
+  summarise(total_abundance = sum(Abundance, na.rm = TRUE)) %>%
+  arrange(desc(total_abundance))
+
+# Step 2：Set the order of factors to “High to Low”
+df_mean02 <- df_mean02 %>%
+  mutate(Genus = factor(Genus, levels = df_plot$Genus))
+
+# Step 3: Plot
+p11 <- ggplot(df_mean02, aes(x = Group2, y = Abundance, fill = Genus)) +
+  geom_bar(stat = "identity", position = "fill", width = 0.8) +
+  labs(y = "Relative abundance") + theme_bw() +
+  scale_fill_manual(values = color.genus) + 
+  theme(axis.text.x = element_text(size = 17, colour = "black", angle = 35, hjust = 1),
+  axis.text.y = element_text(size = 17, colour = "black"),
+  axis.title = element_text(size = 17, colour = "black"),
+  panel.grid = element_blank())
+
+p11
+ggsave("./Output/Fig. 2e_Abundance of the Top 20 genera.pdf", p11, width = 11.5, height = 7)
+```
+
+
+# Impact of Temperature on Genus abundance
+
+```{r}
+# Relative abundance at ASV level
+ps_rela <- transform_sample_counts(ps2, function(x) x / sum(x))
+
+# Aggregate at genus level
+ps_genus <- tax_glom(ps_rela, taxrank = "Genus")
+
+# Generate long-format data
+df_genus <- psmelt(ps_genus) %>%
+  mutate(
+    Abundance = Abundance * 100,
+    Temperature = case_when(
+      str_detect(Temperature, "Ambient") ~ "Ambient",
+      str_detect(Temperature, "Warming") ~ "Warming",
+      TRUE ~ NA_character_  ) ) %>%
+  filter(
+    !is.na(Genus),
+    !is.na(Temperature),
+    Trait %in% c("Sensitive", "Tolerant")  ) %>%
+  group_by(Sample, Genus, Temperature, Trait, Genotype) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    .groups = "drop"
+  )
+
+
+# wilcox test
+wilcox_genus <- function(df) {
+
+  x <- df$Abundance[df$Temperature == "Ambient"]
+  y <- df$Abundance[df$Temperature == "Warming"]
+
+  p <- if (length(x) < 2 || length(y) < 2) {
+    NA_real_
+  } else if (length(unique(c(x, y))) == 1) {
+    1
+  } else {
+    wilcox.test(x, y, exact = FALSE)$p.value
+  }
+
+  tibble(
+    n_Ambient = length(x),
+    n_Warming = length(y),
+    Mean_Ambient = mean(x),
+    Mean_Warming = mean(y),
+    Median_Ambient = median(x),
+    Median_Warming = median(y),
+    Difference = mean(y) - mean(x),
+    P_value = p
+  )
+}
+
+
+# Compare the effects of temperature in the “Sensitive” and “Tolerant” categories, respectively
+
+res_trait <- df_genus %>%
+  group_by(Trait, Genus) %>%
+  group_modify(~ wilcox_genus(.x)) %>%
+  ungroup() %>%
+  group_by(Trait) %>%
+  mutate(
+    P_adj = p.adjust(P_value, method = "BH"),
+    Response = case_when(
+      P_adj < 0.05 & Difference > 0 ~ "Enriched",
+      P_adj < 0.05 & Difference < 0 ~ "Depleted",
+      TRUE ~ "Not significant")  ) %>%
+  ungroup() %>%
+  arrange(Trait, P_adj)
+
+res_trait
+
+sig_trait <- res_trait %>% filter(P_adj < 0.05)
+
+sig_trait
+write.csv(sig_trait, file = "./Output/Differential genera by warming treatment.csv")
+```
+
+
+# Analyze the response of each genotype to temperature separately
+
+```{r}
+res_Trait <- df_genus %>%
+  group_by(Trait, Genus) %>%
+  group_modify(~ wilcox_genus(.x)) %>%
+  ungroup() %>%
+  group_by(Trait) %>%
+  mutate(
+    P_adj = p.adjust(P_value, method = "BH"),
+    Response = case_when(
+      P_adj < 0.05 & Difference > 0 ~ "Enriched",
+      P_adj < 0.05 & Difference < 0 ~ "Depleted",
+      TRUE ~ "Not significant"
+    )
+  ) %>%
+  ungroup() %>%
+  arrange(Trait, P_adj)
+
+sig_Trait02 <- res_Trait %>% filter(P_adj < 0.05)
+sig_Trait02
+
+write.csv(sig_Trait02, file = "./Output/Differential genera by warming treatment in sensitive and tolerant genotypes.csv")
+```
+
+
+# Analyze the overall temperature effect without distinguishing between genotype and trait
+
+```{r}
+res_temperature <- df_genus %>%
+  group_by(Genus) %>%
+  group_modify(~ wilcox_genus(.x)) %>%
+  ungroup() %>%
+  mutate(
+    P_adj = p.adjust(P_value, method = "BH"),
+    Response = case_when(
+      P_adj < 0.05 & Difference > 0 ~ "Enriched",
+      P_adj < 0.05 & Difference < 0 ~ "Depleted",
+      TRUE ~ "Not significant"
+    )
+  ) %>%
+  arrange(P_adj)
+
+sig_temperature <- res_temperature %>% filter(P_adj < 0.05)
+sig_temperature
+```
+
+# A Comparison of Genus in Terms of Their Response to Warming: “Sensitive” vs. “Tolerant”
+
+```{r}
+library(tidyr)
+
+res_compare <- res_trait %>%
+  select(Genus, Trait, Difference, P_adj, Response) %>%
+  pivot_wider(
+    names_from = Trait,
+    values_from = c(Difference, P_adj, Response)
+  ) %>%
+  filter(
+    P_adj_Sensitive < 0.05 |
+    P_adj_Tolerant < 0.05
+  )
+
+res_compare
+```
+
+
+# Classification of the top 30 genera as heat-tolerant or -sensitive in the two plant genotypes
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(ggnewscale)
+
+Top <- 30
+
+top30 <- df_genus %>%
+  group_by(Genus) %>%
+  summarise(
+    Overall = mean(Abundance, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Overall)) %>%
+  slice_head(n = Top) %>%
+  mutate(Rank = row_number())
+
+top30
+
+
+rank_data <- psmelt(ps_genus) %>%
+  mutate(Abundance = Abundance * 100) %>%
+  group_by(Sample, Genus) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    .groups = "drop"
+  )
+
+
+
+# Classify the top 25 Genus species based on their response to increasing temperature
+res_top30_long <- tidyr::crossing(
+  Genus = top30$Genus,
+  Trait = c("Sensitive", "Tolerant")
+) %>%
+  left_join(
+    res_trait,
+    by = c("Genus", "Trait")
+  ) %>%
+  mutate(
+    Response = case_when(
+      is.na(P_adj) ~ "Not tested",
+      P_adj < 0.05 & Difference > 0 ~ "Enriched",
+      P_adj < 0.05 & Difference < 0 ~ "Depleted",
+      TRUE ~ "Not significant"
+    )
+  )
+
+res_compare_top30 <- res_top30_long %>%
+  select(
+    Genus, Trait,
+    Mean_Ambient, Mean_Warming,
+    Difference, P_value, P_adj, Response
+  ) %>%
+  pivot_wider(
+    names_from = Trait,
+    values_from = c(
+      Mean_Ambient, Mean_Warming,
+      Difference, P_value, P_adj, Response
+    )
+  ) %>%
+  left_join(top30, by = "Genus") %>%
+  mutate(
+    Pattern = case_when(
+
+      Response_Sensitive == "Not tested" |
+        Response_Tolerant == "Not tested" ~
+        "Not tested",
+
+      Response_Sensitive == "Enriched" &
+        Response_Tolerant == "Enriched" ~
+        "Enriched in both",
+
+      Response_Sensitive == "Depleted" &
+        Response_Tolerant == "Depleted" ~
+        "Depleted in both",
+
+      (Response_Sensitive == "Enriched" &
+         Response_Tolerant == "Depleted") |
+        (Response_Sensitive == "Depleted" &
+           Response_Tolerant == "Enriched") ~
+        "Opposite responses",
+
+      Response_Sensitive != "Not significant" &
+        Response_Tolerant == "Not significant" ~
+        "Sensitive only",
+
+      Response_Sensitive == "Not significant" &
+        Response_Tolerant != "Not significant" ~
+        "Tolerant only",
+
+      TRUE ~ "No significant response"
+    )
+  )
+
+#res_compare_top30 %>% count(Pattern)
+
+
+genus_levels <- rev(res_compare_top30$Genus)
+
+df_heat_abundance <- res_compare_top30 %>%
+  select(
+    Genus, Pattern,
+    Overall,
+    Mean_Ambient_Sensitive,
+    Mean_Warming_Sensitive,
+    Mean_Ambient_Tolerant,
+    Mean_Warming_Tolerant ) %>%
+  pivot_longer(
+    cols = -c(Genus, Pattern),
+    names_to = "Group",
+    values_to = "Abundance" ) %>%
+  mutate(
+    x = match(
+      Group,
+      c(
+        "Overall",
+        "Mean_Ambient_Sensitive",
+        "Mean_Warming_Sensitive",
+        "Mean_Ambient_Tolerant",
+        "Mean_Warming_Tolerant" )
+    ),
+
+    Genus = factor(Genus, levels = genus_levels),
+
+    Label = ifelse(
+      is.na(Abundance),
+      "",
+      sprintf("%.2f", Abundance)
+    )
+  )
+
+
+
+df_heat_response <- res_top30_long %>%
+  left_join(
+    res_compare_top30 %>%
+      select(Genus, Pattern),
+    by = "Genus") %>%
+  mutate(
+    Genus = factor(Genus, levels = genus_levels),
+
+    x = ifelse(Trait == "Sensitive", 7, 8),
+
+    Significance = case_when(
+      is.na(P_adj) ~ "",
+      P_adj < 0.001 ~ "***",
+      P_adj < 0.01  ~ "**",
+      P_adj < 0.05  ~ "*",
+      TRUE ~ "NS"
+    ),
+
+    Label = case_when(
+      Response == "Enriched" ~
+        paste0("\u2191 ", Significance,
+               "\n", sprintf("%+.2f", Difference)),
+
+      Response == "Depleted" ~
+        paste0("\u2193 ", Significance,
+               "\n", sprintf("%+.2f", Difference)),
+
+      Response == "Not tested" ~ "NA",
+
+      TRUE ~ "NS"
+    )
+  )
+
+```
+
+
+# Top30_genus_warming_response
+
+```{r}
+p_heatmap <- ggplot() +
+
+  # Panel 1: Mean relative abundance
+  geom_tile(data = df_heat_abundance, aes(x = x, y = Genus, fill = Abundance),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+
+  geom_text(data = df_heat_abundance, aes(x = x, y = Genus, label = Label), size = 3) +
+  scale_fill_gradient(low = "#F5FAF8", high = "#429D89", trans = "sqrt", na.value = "grey95",
+    name = "Mean relative\nabundance (%)") +
+
+  # Independent fill scale
+  ggnewscale::new_scale_fill() +
+
+  # Panel 2: Warming response
+  geom_tile(data = df_heat_response, aes(x = x, y = Genus, fill = Response),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+
+  geom_text(data = df_heat_response, aes(x = x, y = Genus, label = Label), size = 3, lineheight = 0.9) +
+
+  scale_fill_manual(
+    values = c(
+      "Enriched" = "#E8937E",
+      "Depleted" = "#91B4D6",
+      "Not significant" = "#E5E5E5",
+      "Not tested" = "#FFFFFF"  ),
+    breaks = c(
+      "Enriched",
+      "Depleted",
+      "Not significant",
+      "Not tested"),
+    name = "Warming response" ) +
+
+  # Classification
+  facet_grid(
+    Pattern ~ .,
+    scales = "free_y",
+    space = "free_y",
+    switch = "y",
+    labeller = labeller(Pattern = label_wrap_gen(width = 18)) ) +
+
+  scale_x_continuous(
+    breaks = c(1, 2, 3, 4, 5, 7, 8),
+    labels = c(
+      "Overall",
+      "Sensitive\nAmbient",
+      "Sensitive\nWarming",
+      "Tolerant\nAmbient",
+      "Tolerant\nWarming",
+      "Sensitive",
+      "Tolerant"),
+    position = "top",
+    expand = expansion(add = 0.5)) +
+
+  labs(x = NULL, y = NULL) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x = element_text(size = 10, color = "black", face = "bold"),
+    axis.text.y = element_text(size = 11, color = "black", face = "italic"),
+    axis.ticks = element_blank(),
+    axis.line = element_blank(),
+    panel.spacing.y = unit(0.15, "cm"),
+    strip.placement = "outside",
+    strip.background = element_rect(fill = "grey95", color = NA),
+    strip.text.y.left = element_text(angle = 0, face = "bold", size = 9),
+    legend.position = "right",
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    plot.margin = margin(10, 10, 10, 10)  )
+
+p_heatmap
+ggsave("./Output/Top30_genus_warming_response.pdf", p_heatmap, width = 15, height = 10, device = cairo_pdf)
+
+# - Left heatmap: Mean relative abundance (%) of each bacterial genus across all samples (Overall) and within # each combination of plant trait (Sensitive or Tolerant) and temperature (Ambient or Warming).
+
+# - Right heatmap: Changes in mean relative abundance induced by warming (Warming − Ambient), expressed in percentage points. Positive values indicate enrichment, whereas negative values indicate depletion under warming.
+
+# Statistical significance was determined using Wilcoxon rank-sum tests with Benjamini–Hochberg correction for multiple comparisons
+
+# - Left: Mean relative abundance (%)
+#- Right: Warming-induced change in relative abundance (percentage points)
+```
+
+
+# Only keep significant genera
+
+```{r}
+sig_genus <- res_compare_top30 %>%
+  filter(
+    P_adj_Sensitive < 0.05 |
+    P_adj_Tolerant < 0.05
+  ) %>%
+  pull(Genus)
+
+
+df_heat_abundance_sig <- df_heat_abundance %>%
+  filter(Genus %in% sig_genus) %>%
+  droplevels()
+
+df_heat_response_sig <- df_heat_response %>%
+  filter(Genus %in% sig_genus) %>%
+  droplevels()
+
+
+p_heatmap <- ggplot() +
+
+  # Panel 1: Mean relative abundance
+  geom_tile(data = df_heat_abundance_sig, aes(x = x, y = Genus, fill = Abundance),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+
+  geom_text(data = df_heat_abundance_sig, aes(x = x, y = Genus, label = Label), size = 4) +
+  scale_fill_gradient(low = "#F5FAF8", high = "#429D89", trans = "sqrt", na.value = "grey95",
+    name = "Mean relative\nabundance (%)") +
+
+  # Independent fill scale
+  ggnewscale::new_scale_fill() +
+
+  # Panel 2: Warming response
+  geom_tile(data = df_heat_response_sig, aes(x = x, y = Genus, fill = Response),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+
+  geom_text(data = df_heat_response_sig, aes(x = x, y = Genus, label = Label), size = 4, lineheight = 0.9) +
+
+  scale_fill_manual(
+    values = c(
+      "Enriched" = "#E8937E",
+      "Depleted" = "#91B4D6",
+      "Not significant" = "#E5E5E5",
+      "Not tested" = "#FFFFFF"  ),
+    breaks = c(
+      "Enriched",
+      "Depleted",
+      "Not significant",
+      "Not tested"),
+    name = "Warming response" ) +
+
+  # Classification
+  facet_grid(
+    Pattern ~ .,
+    scales = "free_y",
+    space = "free_y",
+    switch = "y",
+    labeller = labeller(Pattern = label_wrap_gen(width = 18)) ) +
+
+  scale_x_continuous(
+    breaks = c(1, 2, 3, 4, 5, 7, 8),
+    labels = c(
+      "Overall",
+      "Sensitive\nAmbient",
+      "Sensitive\nWarming",
+      "Tolerant\nAmbient",
+      "Tolerant\nWarming",
+      "Sensitive",
+      "Tolerant"),
+    position = "top",
+    expand = expansion(add = 0.5)) +
+
+  labs(x = NULL, y = NULL) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x = element_text(size = 10, color = "black", face = "bold"),
+    axis.text.y = element_text(size = 11, color = "black", face = "italic"),
+    axis.ticks = element_blank(),
+    axis.line = element_blank(),
+    panel.spacing.y = unit(0.15, "cm"),
+    strip.placement = "outside",
+    strip.background = element_rect(fill = "grey95", color = NA),
+    strip.text.y.left = element_text(angle = 0, face = "bold", size = 9),
+    legend.position = "right",
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    plot.margin = margin(10, 10, 10, 10)  )
+
+p_heatmap
+ggsave("./Output/Top30_genus_warming_significant_responses.pdf", p_heatmap, width = 13, height = 7, device = cairo_pdf)
+```
+
+# No. of warming responsive genera
+
+```{r}
+df_summary <- res_top30_long %>%
+  dplyr::count(Trait, Response) %>%
+  dplyr::mutate(
+    Response = factor(
+      Response,
+      levels = c(
+        "Enriched",
+        "Depleted",
+        "Not significant",
+        "Not tested"
+      )
+    )
+  )
+
+p_summary <- ggplot(df_summary, aes(x = Trait, y = n, fill = Response)) +
+  geom_col(width = 0.65) +
+  geom_text(aes(label = n), position = position_stack(vjust = 0.5), size = 4) +
+  scale_fill_manual(
+    values = c(
+      "Enriched" = "#E8937E",
+      "Depleted" = "#91B4D6",
+      "Not significant" = "#E5E5E5",
+      "Not tested" = "#FFFFFF") ) +
+  labs(x = NULL, y = "Number of genera", fill = NULL) +
+  theme_classic(base_size = 12)
+
+p_summary
+```
+
+
+# Include unplanted soil
+
+```{r}
+df_unplanted <- psmelt(ps_genus) %>%
+  filter(Genotype == "Unplanted.soil") %>%
+  mutate(
+    Abundance = Abundance * 100,
+    Temperature = case_when(
+      str_detect(Temperature, "Ambient") ~ "Ambient",
+      str_detect(Temperature, "Warming") ~ "Warming",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(Temperature), !is.na(Genus)) %>%
+  group_by(Sample, Genus, Temperature) %>%
+  summarise(
+    Abundance = sum(Abundance),
+    .groups = "drop"
+  )
+
+# Check sample numbers
+df_unplanted %>%
+  dplyr::distinct(Sample, Temperature) %>%
+  dplyr::count(Temperature)
+
+
+res_unplanted <- df_unplanted %>%
+  group_by(Genus) %>%
+  group_modify(~ wilcox_genus(.x)) %>%
+  ungroup() %>%
+  mutate(
+    P_adj = p.adjust(P_value, method = "BH"),
+    Response = case_when(
+      is.na(P_adj) ~ "Not tested",
+      P_adj < 0.05 & Difference > 0 ~ "Enriched",
+      P_adj < 0.05 & Difference < 0 ~ "Depleted",
+      TRUE ~ "Not significant"
+    )
+  )
+
+res_unplanted
+
+
+res_compare_extended <- res_compare_top30 %>%
+  left_join(
+    res_unplanted %>%
+      select(
+        Genus,
+        Mean_Ambient,
+        Mean_Warming,
+        Difference,
+        P_value,
+        P_adj,
+        Response
+      ) %>%
+      rename_with(
+        ~ paste0(.x, "_Unplanted"),
+        -Genus
+      ),
+    by = "Genus"
+  )
+
+res_compare_extended
+
+
+res_compare_extended %>%
+  filter(Genus == "Pseudomonas") %>%
+  select(
+    Genus,
+    Difference_Sensitive,
+    P_adj_Sensitive,
+    Difference_Tolerant,
+    P_adj_Tolerant,
+    Difference_Unplanted,
+    P_adj_Unplanted
+  )
+
+
+df_heat_abundance_unplanted <- res_compare_extended %>%
+  select(
+    Genus,
+    Pattern,
+    Mean_Ambient_Unplanted,
+    Mean_Warming_Unplanted
+  ) %>%
+  pivot_longer(
+    cols = starts_with("Mean_"),
+    names_to = "Group",
+    values_to = "Abundance"
+  ) %>%
+  mutate(
+    x = case_when(
+      Group == "Mean_Ambient_Unplanted" ~ 6,
+      Group == "Mean_Warming_Unplanted" ~ 7
+    ),
+
+    Label = ifelse(
+      is.na(Abundance),
+      "",
+      sprintf("%.2f", Abundance)
+    )
+  )
+
+# Combine with previous abundance data
+df_heat_abundance_new <- bind_rows(df_heat_abundance, df_heat_abundance_unplanted) %>%
+  mutate(Genus = factor(Genus, levels = genus_levels))
+
+
+df_heat_response_unplanted <- res_compare_extended %>%
+  transmute(
+    Genus,
+    Pattern,
+    Trait = "Unplanted",
+    Difference = Difference_Unplanted,
+    P_adj = P_adj_Unplanted,
+    Response = Response_Unplanted,
+    x = 11
+  ) %>%
+  mutate(
+    Response = replace_na(Response, "Not tested"),
+
+    Significance = case_when(
+      is.na(P_adj) ~ "",
+      P_adj < 0.001 ~ "***",
+      P_adj < 0.01 ~ "**",
+      P_adj < 0.05 ~ "*",
+      TRUE ~ "NS" ),
+
+    Label = case_when(
+      Response == "Enriched" ~
+        paste0("\u2191 ", Significance, "\n",
+               sprintf("%+.2f", Difference)),
+
+      Response == "Depleted" ~
+        paste0("\u2193 ", Significance, "\n",
+               sprintf("%+.2f", Difference)),
+
+      Response == "Not tested" ~ "NA",
+      TRUE ~ "NS"
+    )
+  )
+
+df_heat_response_new <- bind_rows(
+  df_heat_response %>%
+    mutate(x = ifelse(Trait == "Sensitive", 9, 10)),
+  df_heat_response_unplanted) %>%
+  mutate(Genus = factor(Genus, levels = genus_levels))
+
+
+sig_genus <- res_compare_extended %>%
+  filter(
+    P_adj_Sensitive < 0.05 |
+    P_adj_Tolerant < 0.05
+  ) %>%
+  pull(Genus)
+
+
+df_heat_abundance_new <- df_heat_abundance_new %>%
+  filter(Genus %in% sig_genus) %>%
+  droplevels()
+
+df_heat_response_new <- df_heat_response_new %>%
+  filter(Genus %in% sig_genus) %>%
+  droplevels()
+```
+
+
+```{r}
+p_heatmap <- ggplot() +
+
+  # Panel 1: Mean relative abundance
+  geom_tile(data = df_heat_abundance_new, aes(x = x, y = Genus, fill = Abundance),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+  geom_text(data = df_heat_abundance_new, aes(x = x, y = Genus, label = Label), size = 4) +
+  scale_fill_gradient(low = "#F5FAF8", high = "#429D89", trans = "sqrt", na.value = "grey95",
+    name = "Mean relative\nabundance (%)") +
+  
+  # Independent fill scale
+  ggnewscale::new_scale_fill() +
+
+  # Panel 2: Warming response
+  geom_tile(data = df_heat_response_new, aes(x = x, y = Genus, fill = Response),
+    color = "white", linewidth = 0.5, width = 0.96, height = 0.96) +
+
+  geom_text(data = df_heat_response_new, aes(x = x, y = Genus, label = Label), size = 4, lineheight = 0.9) +
+  scale_fill_manual(
+    values = c(
+      "Enriched" = "#E8937E",
+      "Depleted" = "#91B4D6",
+      "Not significant" = "#E5E5E5",
+      "Not tested" = "#FFFFFF"  ),
+    breaks = c(
+      "Enriched",
+      "Depleted",
+      "Not significant",
+      "Not tested"),
+    name = "Warming response" ) +
+
+  # Classification
+  facet_grid(
+    Pattern ~ .,
+    scales = "free_y",
+    space = "free_y",
+    switch = "y",
+    labeller = labeller(Pattern = label_wrap_gen(width = 18)) ) +
+
+  scale_x_continuous(breaks = c(1:7, 9:11),
+  labels = c(
+    "Overall",
+    "Sensitive\nAmbient",
+    "Sensitive\nWarming",
+    "Tolerant\nAmbient",
+    "Tolerant\nWarming",
+    "Unplanted\nAmbient",
+    "Unplanted\nWarming",
+    "Sensitive",
+    "Tolerant",
+    "Unplanted" ),
+  
+  position = "top",
+  expand = expansion(add = 0.5)) +
+
+  labs(x = NULL, y = NULL) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x = element_text(size = 12, color = "black", face = "bold"),
+    axis.text.y = element_text(size = 13, color = "black", face = "italic"),
+    axis.ticks = element_blank(),
+    axis.line = element_blank(),
+    panel.spacing.y = unit(0.15, "cm"),
+    strip.placement = "outside",
+    strip.background = element_rect(fill = "grey95", color = NA),
+    strip.text.y.left = element_text(angle = 0, face = "bold", size = 9),
+    legend.position = "right",
+    legend.title = element_text(size = 12),
+    legend.text = element_text(size = 11),
+    plot.margin = margin(10, 10, 10, 10)  )
+
+p_heatmap
+ggsave("./Output/Fig. 2f_Top30_genus_warming_significant_responses_Unplanted.pdf", p_heatmap, width = 16, height = 7, device = cairo_pdf)
+```
+
+
+
+

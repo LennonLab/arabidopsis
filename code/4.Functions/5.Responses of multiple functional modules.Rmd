@@ -1,0 +1,346 @@
+---
+title: "Responses of multiple functional modules"
+author: "Jipeng Luo"
+date: "2026-12-21"
+output: pdf_document
+---
+
+
+# Responses of C, N, P, S cycling genes, stress response gene and plant-growth promoting genes
+# to warming treatment in heat-tolerant and sensitive genotypes
+
+
+```{r}
+library(dplyr)
+library(tidyverse)
+library(stringr)
+library(tibble)
+library(emmeans)
+library(patchwork)
+```
+
+# Retrieve C, N, P, S cycling genes, stress response and plan growth promoting genes from my functional gene table
+
+```{r}
+# Carbon cycling genes
+gene_annot01 <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", row.names = 1)
+carbon <- read.csv("../../data/4.Functions/KEGG_C_cycle_curated_classification.csv", row.names = 1)
+carbon$Category
+
+# Add the Category information from the “carbon” table to “gene_annot01” based on the KO numbers.
+gene_annot02 <- gene_annot01 %>%
+    left_join(
+      carbon %>% select(KO, Category, Module), # Keep only the “KO” and “Category” columns in Carbon.
+      by = "KO"
+    )
+# left_join(..., by = “KO”), performs a left join using KO as the match key; searches for the matching KO in carbon, then fills in the Category
+
+write.csv(gene_annot02, file = "./Output/KEGG.table.10254_annotation001.csv")
+
+
+# Nitrogen cycling genes
+gene_annot01 <- read.csv("./Output/KEGG.table.10254_annotation001.csv", row.names = 1)
+nitrogen <- read.csv("../../data/4.Functions/KO_KEGG_N_cycle_classified_corrected.csv", row.names = 1)
+nitrogen$Category
+
+gene_annot02 <- gene_annot01 %>%
+  left_join(
+    nitrogen %>% select(KO, Category, Module),
+    by = "KO",
+    suffix = c("", ".new")
+  ) %>%
+  mutate(
+    Category = coalesce(Category, Category.new),
+    Module = coalesce(Module, Module.new)
+  ) %>%
+  select(-Category.new, -Module.new)
+
+write.csv(gene_annot02, file = "./Output/KEGG.table.10254_annotation002.csv")
+
+
+# Phosphorus cycling genes
+gene_annot01 <- read.csv("./Output/KEGG.table.10254_annotation002.csv", row.names = 1)
+phosphorus <- read.csv("../../data/4.Functions/KO_KEGG_annotation_P_cycle_classified.csv", row.names = 1)
+phosphorus$Category
+
+gene_annot02 <- gene_annot01 %>%
+  left_join(
+    phosphorus %>% select(KO, Category, Module),
+    by = "KO",
+    suffix = c("", ".new")
+  ) %>%
+  mutate(
+    Category = coalesce(Category, Category.new),
+    Module = coalesce(Module, Module.new)
+  ) %>%
+  select(-Category.new, -Module.new)
+
+write.csv(gene_annot02, file = "./Output/KEGG.table.10254_annotation003.csv")
+
+
+# Sulfur cycling genes
+gene_annot01 <- read.csv("./Output/KEGG.table.10254_annotation003.csv", row.names = 1)
+sulfur <- read.csv("../../data/4.Functions/KO_KEGG_S_cycle_classified_corrected.csv", row.names = 1)
+sulfur$Category
+
+gene_annot02 <- gene_annot01 %>%
+  left_join(
+    sulfur %>% select(KO, Category, Module),
+    by = "KO",
+    suffix = c("", ".new")
+  ) %>%
+  mutate(
+    Category = coalesce(Category, Category.new),
+    Module = coalesce(Module, Module.new)
+  ) %>%
+  select(-Category.new, -Module.new)
+
+write.csv(gene_annot02, file = "./Output/KEGG.table.10254_annotation004.csv")
+
+
+# Stress response and plant-growth promoting genes
+gene_annot01 <- read.csv("./Output/KEGG.table.10254_annotation004.csv", row.names = 1)
+stress <- read.csv("../../data/4.Functions/Warming_enriched_Tolerant_stress__Modules.csv", row.names = 1)
+table(stress$Category)
+
+gene_annot02 <- gene_annot01 %>%
+  left_join(
+    stress %>% select(KO, Category, Module),
+    by = "KO",
+    suffix = c("", ".new")
+  ) %>%
+  mutate(
+    Category = coalesce(Category, Category.new),
+    Module = coalesce(Module, Module.new)
+  ) %>%
+  select(-Category.new, -Module.new)
+
+table(gene_annot02$Category)
+write.csv(gene_annot02, file = "./Output/KEGG.table.10254_annotation005.csv")
+```
+
+
+# Responses of multiple functional modules to warming across plant genotypes
+
+```{r}
+# 1. Import dataset 
+meta01 <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", check.names = FALSE)
+meta <- meta01[1:32,]
+ko_abund01 <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM_sum.csv", row.names = 1, check.names = FALSE)
+ko_abund <- ko_abund01[,meta[,"SampleID"]]
+gene_annot01 <- read.csv("./Output/KEGG.table.10254_annotation005.csv", row.names = 1, check.names = FALSE)
+
+
+# 2. Organize metadata 
+meta <- meta %>%
+  mutate(
+    SampleID = as.character(SampleID),
+    Temperature = factor(Temperature, levels = c("Ambient", "Warming")),
+    Trait = factor(Trait, levels = c("Sensitive", "Tolerant"))  )
+
+
+# 3. Organize KO annotation table
+module_col <- if ("Module" %in% colnames(gene_annot01)) {
+  "Module"
+} else {
+  "level1"
+}
+
+gene_annot <- gene_annot01 %>%
+  transmute(
+    KO = str_trim(gsub("^ko:", "", as.character(KO))),
+    KO_name = str_squish(as.character(KO_name)),
+    Module = str_squish(as.character(.data[[module_col]])),
+    Category = str_squish(as.character(Category))
+  ) %>%
+  filter(
+    !is.na(KO), KO != "",
+    !is.na(Module), Module != "",
+    !is.na(Category), Category != ""
+  ) %>%
+  distinct(KO, Module, Category, KO_name)
+
+table(gene_annot01$Module)
+
+
+module_order <- c(
+  "Carbon",
+  "Nitrogen",
+  "Phosphorus",
+  "Sulfur",
+  "Stress response",
+  "Plant growth promoting"
+)
+
+gene_annot <- gene_annot %>% filter(Module %in% module_order)
+
+
+# 4. organize KO abundant matrix
+rownames(ko_abund) <- str_trim(gsub("^ko:", "", rownames(ko_abund)))
+
+common_samples <- intersect(colnames(ko_abund), meta$SampleID)
+
+ko_abund <- ko_abund[, common_samples, drop = FALSE]
+
+meta <- meta %>%
+  filter(SampleID %in% common_samples) %>%
+  arrange(match(SampleID, colnames(ko_abund)))
+
+ko_abund <- ko_abund[, meta$SampleID, drop = FALSE]
+
+genes_keep <- intersect(rownames(ko_abund), gene_annot$KO)
+
+ko_abund2 <- ko_abund[genes_keep, , drop = FALSE]
+ko_abund2 <- ko_abund2[rowSums(ko_abund2, na.rm = TRUE) > 0, , drop = FALSE]
+
+
+
+# 5. Module Level: Total Abundance and Average Abundance
+
+ko_long <- ko_abund2 %>%
+  as.data.frame() %>%
+  rownames_to_column("KO") %>%
+  pivot_longer(
+    cols = -KO,
+    names_to = "SampleID",
+    values_to = "TPM" ) %>%
+  left_join(gene_annot, by = "KO") %>%
+  left_join(meta, by = "SampleID")
+
+module_long <- ko_long %>%
+  group_by(Module, SampleID, Temperature, Trait) %>%
+  summarise(
+    Module_TPM_sum = sum(TPM, na.rm = TRUE),
+    Module_TPM_mean = mean(TPM, na.rm = TRUE),
+    n_KO = n_distinct(KO),
+    .groups = "drop") %>%
+  mutate(
+    log_sum = log10(Module_TPM_sum + 1),
+    log_mean = log10(Module_TPM_mean + 1)
+  )
+
+
+#  6. Compare “ambient” and “warming” statistics within each Trait separately.
+
+module_contrasts_sum <- module_long %>%
+  group_by(Trait, Module) %>%
+  group_modify(~{
+    dat <- droplevels(.x)
+    fit <- lm(log_sum ~ Temperature, data = dat)
+    emm <- emmeans(fit, ~ Temperature)
+    as.data.frame(
+      contrast(
+        emm,
+        method = list("warming vs ambient" = c(-1, 1))
+      )
+    )
+  }) %>%
+  ungroup() %>%
+  mutate(
+    p_adj_global = p.adjust(p.value, method = "BH"),
+    sig = case_when(
+      p_adj_global < 0.001 ~ "***",
+      p_adj_global < 0.01  ~ "**",
+      p_adj_global < 0.05  ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+module_contrasts_mean <- module_long %>%
+  group_by(Trait, Module) %>%
+  group_modify(~{
+    dat <- droplevels(.x)
+    fit <- lm(log_mean ~ Temperature, data = dat)
+    emm <- emmeans(fit, ~ Temperature)
+    as.data.frame(
+      contrast(
+        emm,
+        method = list("warming vs ambient" = c(-1, 1))
+      )
+    )
+  }) %>%
+  ungroup() %>%
+  mutate(
+    p_adj_global = p.adjust(p.value, method = "BH"),
+    sig = case_when(
+      p_adj_global < 0.001 ~ "***",
+      p_adj_global < 0.01  ~ "**",
+      p_adj_global < 0.05  ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+
+# 7. Category Level: Abundance of Different Categories Under Each Module
+
+category_long <- ko_long %>%
+  group_by(Module, Category, SampleID, Temperature, Trait) %>%
+  summarise(
+    Category_TPM_sum = sum(TPM, na.rm = TRUE),
+    Category_TPM_mean = mean(TPM, na.rm = TRUE),
+    n_KO = n_distinct(KO),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    log_sum = log10(Category_TPM_sum + 1),
+    log_mean = log10(Category_TPM_mean + 1),
+    Module = factor(Module, levels = module_order)
+  )
+
+category_contrasts_sum <- category_long %>%
+  group_by(Trait, Module, Category) %>%
+  group_modify(~{
+    dat <- droplevels(.x)
+    
+    if (length(unique(dat$Temperature)) < 2) {
+      return(data.frame())
+    }
+    
+    fit <- lm(log_sum ~ Temperature, data = dat)
+    emm <- emmeans(fit, ~ Temperature)
+    
+    as.data.frame(
+      contrast(
+        emm,
+        method = list("warming vs ambient" = c(-1, 1))
+      )
+    )
+  }) %>%
+  ungroup() %>%
+  mutate(
+    p_adj_global = p.adjust(p.value, method = "BH"),
+    sig = case_when(
+      p_adj_global < 0.001 ~ "***",
+      p_adj_global < 0.01  ~ "**",
+      p_adj_global < 0.05  ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+
+# Effect size plot
+
+p_effect_category <- ggplot(category_contrasts_sum,
+  aes(x = estimate, y = reorder(Category, estimate), color = Trait)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_errorbarh( aes(xmin = estimate - SE, xmax = estimate + SE),
+    height = 0, position = position_dodge(width = 0.55)) +
+  geom_point(size = 2.5, position = position_dodge(width = 0.55)) +
+  geom_text(aes(label = sig), hjust = -0.35, size = 4, position = position_dodge(width = 0.55)) +
+  facet_grid(Module ~ Trait, scales = "free_y", space = "free_y") +
+  theme_bw(base_size = 12) +
+  labs(x = "Effect size: warming vs ambient", y = NULL,
+    title = "Warming effects on functional gene categories within each plant Trait" ) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold"),
+    axis.text.y = element_text(size = 10),
+    legend.position = "none",
+    panel.grid = element_blank())
+
+p_effect_category
+ggsave("./Output/Category_effect_size_warming_vs_ambient_by_Trait.pdf", p_effect_category, width = 11, height = 10)
+```
+
+

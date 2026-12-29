@@ -1,0 +1,58 @@
+"","term","Level2","n_KO"
+"1","TemperatureWarming","Protein families: signaling and cellular processes",6
+"2","TemperatureWarming","Poorly characterized",5
+"3","TemperatureWarming","Protein families: metabolism",4
+"4","TemperatureWarming","Cellular community - prokaryotes",3
+"5","TemperatureWarming","Protein families: genetic information processing",3
+"6","TemperatureWarming","Amino acid metabolism",2
+"7","TemperatureWarming","Membrane transport",2
+"8","TemperatureWarming","Signal transduction",2
+"9","TemperatureWarming","Carbohydrate metabolism",1
+"10","TemperatureWarming","Drug resistance: antimicrobial",1
+"11","TemperatureWarming","Glycan biosynthesis and metabolism",1
+"12","TemperatureWarming","Replication and repair",1
+"13","TemperatureWarming","Unclassified: metabolism",1
+"14","TemperatureWarming","Unclassified: signaling and cellular processes",1
+"15","TraitTolerant:TemperatureWarming","Carbohydrate metabolism",166
+"16","TraitTolerant:TemperatureWarming","Protein families: genetic information processing",150
+"17","TraitTolerant:TemperatureWarming","Protein families: signaling and cellular processes",123
+"18","TraitTolerant:TemperatureWarming","Unclassified: metabolism",108
+"19","TraitTolerant:TemperatureWarming","Amino acid metabolism",77
+"20","TraitTolerant:TemperatureWarming","Protein families: metabolism",69
+"21","TraitTolerant:TemperatureWarming","Energy metabolism",66
+"22","TraitTolerant:TemperatureWarming","Membrane transport",62
+"23","TraitTolerant:TemperatureWarming","Metabolism of cofactors and vitamins",57
+"24","TraitTolerant:TemperatureWarming","Signal transduction",57
+"25","TraitTolerant:TemperatureWarming","Poorly characterized",56
+"26","TraitTolerant:TemperatureWarming","Metabolism of terpenoids and polyketides",49
+"27","TraitTolerant:TemperatureWarming","Translation",47
+"28","TraitTolerant:TemperatureWarming","Glycan biosynthesis and metabolism",45
+"29","TraitTolerant:TemperatureWarming","Lipid metabolism",39
+"30","TraitTolerant:TemperatureWarming","Xenobiotics biodegradation and metabolism",36
+"31","TraitTolerant:TemperatureWarming","Unclassified: signaling and cellular processes",32
+"32","TraitTolerant:TemperatureWarming","Nucleotide metabolism",31
+"33","TraitTolerant:TemperatureWarming","Unclassified: genetic information processing",30
+"34","TraitTolerant:TemperatureWarming","Replication and repair",26
+"35","TraitTolerant:TemperatureWarming","Folding, sorting and degradation",22
+"36","TraitTolerant:TemperatureWarming","Metabolism of other amino acids",17
+"37","TraitTolerant:TemperatureWarming","Cellular community - prokaryotes",15
+"38","TraitTolerant:TemperatureWarming","Biosynthesis of other secondary metabolites",9
+"39","TraitTolerant:TemperatureWarming","Cell growth and death",7
+"40","TraitTolerant:TemperatureWarming","Transcription",7
+"41","TraitTolerant:TemperatureWarming","Transport and catabolism",7
+"42","TraitTolerant:TemperatureWarming","Cell motility",4
+"43","TraitTolerant:TemperatureWarming","Drug resistance: antimicrobial",4
+"44","TraitTolerant:TemperatureWarming","Signaling molecules and interaction",4
+"45","TraitTolerant:TemperatureWarming","Digestive system",3
+"46","TraitTolerant:TemperatureWarming","Infectious disease: bacterial",3
+"47","TraitTolerant:TemperatureWarming","Chromosome",2
+"48","TraitTolerant:TemperatureWarming","Development and regeneration",2
+"49","TraitTolerant:TemperatureWarming","Environmental adaptation",2
+"50","TraitTolerant:TemperatureWarming","Immune system",2
+"51","TraitTolerant:TemperatureWarming","Information processing in viruses",2
+"52","TraitTolerant:TemperatureWarming","Aging",1
+"53","TraitTolerant:TemperatureWarming","Cancer: overview",1
+"54","TraitTolerant:TemperatureWarming","Cellular community - eukaryotes",1
+"55","TraitTolerant:TemperatureWarming","Endocrine system",1
+"56","TraitTolerant:TemperatureWarming","Infectious disease: parasitic",1
+"57","TraitTolerant:TemperatureWarming","Infectious disease: viral",1

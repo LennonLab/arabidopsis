@@ -1,0 +1,16 @@
+"","term","Level1","n_KO"
+"1","TemperatureWarming","Brite Hierarchies",13
+"2","TemperatureWarming","Not Included in Pathway or Brite",7
+"3","TemperatureWarming","Environmental Information Processing",4
+"4","TemperatureWarming","Metabolism",4
+"5","TemperatureWarming","Cellular Processes",3
+"6","TemperatureWarming","Genetic Information Processing",1
+"7","TemperatureWarming","Human Diseases",1
+"8","TraitTolerant:TemperatureWarming","Metabolism",592
+"9","TraitTolerant:TemperatureWarming","Brite Hierarchies",342
+"10","TraitTolerant:TemperatureWarming","Not Included in Pathway or Brite",226
+"11","TraitTolerant:TemperatureWarming","Environmental Information Processing",123
+"12","TraitTolerant:TemperatureWarming","Genetic Information Processing",106
+"13","TraitTolerant:TemperatureWarming","Cellular Processes",34
+"14","TraitTolerant:TemperatureWarming","Organismal Systems",11
+"15","TraitTolerant:TemperatureWarming","Human Diseases",10

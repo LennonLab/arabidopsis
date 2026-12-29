@@ -1,0 +1,88 @@
+ID,query.coverage,Identity,Genus,Species,Subgroup,Host,Phenotype,Thermal history
+S1,100,100,Pseudomonas,Pseudomonas avellanae strain Au18,16,double mutant,Tolerant,cool history
+S2,100,100,Pseudomonas,Pseudomonas sp. strain f10,16,double mutant,Tolerant,warm history
+S3,100,99.03,Chitinophaga,Chitinophaga terrae (ex Kim and Jung 2007) strain AFS027704,7,double mutant,Tolerant,warm history
+S4,100,100,Microbacterium,Microbacterium sp. JDM-K-10(5856),11,double mutant,Tolerant,cool history
+S5,100,100,Pseudomonas,Pseudomonas sp. ECO2P,16,double mutant,Tolerant,warm history
+S6,100,99.82,Microbacterium,Microbacterium tenebrionis,11,double mutant,Tolerant,cool history
+S7,100,100,Pseudomonas,Pseudomonas sp. strain S_367_P0,16,double mutant,Tolerant,warm history
+S8,100,100,Achromobacter,Achromobacter sp. R-41395_Alcaligenes sp. dT,1,double mutant,Tolerant,warm history
+S10,100,100,Pseudomonas,Pseudomonas putida strain MA544,16,double mutant,Tolerant,warm history
+S11,100,100,Priestia,Priestia aryabhattai strain P1L26,15,double mutant,Tolerant,warm history
+S13,100,100,Priestia,Priestia megaterium strain S8,15,double mutant,Tolerant,warm history
+S14,100,100,Microbacterium,Microbacterium paraoxydans strain AO20b2,11,double mutant,Tolerant,warm history
+S15,100,100,Pseudomonas,Pseudomonas sp. strain RSAB4,16,double mutant,Tolerant,cool history
+S16,100,100,Cellulosimicrobium,Cellulosimicrobium funkei strain NA19,6,double mutant,Tolerant,cool history
+S18,100,99.82,Phenylobacterium,Phenylobacterium mobile strain GZ6,14,double mutant,Tolerant,cool history
+S19,100,100,Pseudomonas,Pseudomonas shirazensis strain SCSIO85009,16,double mutant,Tolerant,cool history
+S20,100,100,Pseudoxanthomonas,Pseudoxanthomonas indica partial 16S rRNA gene,17,double mutant,Tolerant,warm history
+S22,100,99.47,Pseudomonas,Pseudomonas sp. strain Ps21,16,double mutant,Tolerant,cool history
+S23,100,100,Microbacterium,Microbacterium sp. strain BM_17A,11,double mutant,Tolerant,cool history
+S24,100,100,Pseudomonas,Pseudomonas sp. AABFPs3-2,16,double mutant,Tolerant,cool history
+S25,100,100,Microbacterium,Microbacterium sp. I13A-01670,11,pif4-101,Tolerant,warm history
+S27,100,100,Priestia,Priestia megaterium strain PB-Sa-A2,15,pif4-101,Tolerant,warm history
+S28,100,100,Microbacterium,Microbacterium sp. strain EB219,11,pif4-101,Tolerant,warm history
+S29,100,100,Pseudomonas,Pseudomonas sp. strain X8,16,pif4-101,Tolerant,warm history
+S31,100,100,Gammaproteobacteria bacterium,Gammaproteobacteria bacterium strain HV88A2,8,pif4-101,Tolerant,warm history
+S33,100,100,Bacillus,Bacillus sp. (in: Bacteria) strain AS24,3,pif4-101,Tolerant,warm history
+S34,100,100,Pseudomonas,Pseudomonas sp. strain BS_800,16,pif4-101,Tolerant,warm history
+S35,100,100,Uncultured bacterium,Uncultured bacterium clone MSD3_C08,19,pif4-101,Tolerant,cool history
+S36,100,100,Bacillus,Bacillus cereus strain TAC ZOBW6,3,pif4-101,Tolerant,cool history
+S40,100,100,Bacillus,Bacillus sp. SG17,3,pif4-101,Tolerant,cool history
+S44,100,100,Bacillus,Bacillus cereus strain PaR28,3,pif4-101,Tolerant,cool history
+S45,100,100,Bacillus,Bacillus sp. (in: firmicutes) strain HR116,3,pif4-101,Tolerant,cool history
+S46,100,100,Bacillus,Bacillus sp. (in: Bacteria) strain Cedo23,3,pif4-101,Tolerant,cool history
+S47,100,100,Macrococcoides,Macrococcoides caseolyticum strain NS118,10,pif4-101,Tolerant,cool history
+S49,100,99.79,Bacillus,Bacillus thuringiensis strain SWDB24,3,pif4-101,Tolerant,warm history
+S51,100,100,Bacillus,Bacillus thuringiensis strain JYCB344,3,wdl4-2,Sensitive,cool history
+S52,100,100,Uncultured bacterium,Uncultured bacterium clone SSD44_B01,19,wdl4-2,Sensitive,cool history
+S55,100,100,Bacillus,Bacillus sp. E132,3,wdl4-2,Sensitive,cool history
+S58,100,100,Bacillus,Bacillus cereus strain AFS086077,3,wdl4-2,Sensitive,cool history
+S65,100,100,Bacillus,Bacillus sp. (in: firmicutes) strain FJAT-25562,3,wdl4-2,Sensitive,cool history
+S70,100,100,Bacillus,Bacillus sp. SC181(2010),3,wdl4-2,Sensitive,cool history
+S71,100,100,Microbacterium,Microbacterium sp. strain 22F6B2,11,wdl4-2,Sensitive,cool history
+S72,100,100,Bacillus,Bacillus sp. Ni35,3,wdl4-2,Sensitive,cool history
+S74,100,100,Bacillus,Bacillus albus strain OT308,3,pif4-101,Tolerant,cool history
+S75,100,100,Pseudomonas,Pseudomonas sp. strain Bt9,16,pif4-101,Tolerant,cool history
+S76,100,100,Bacterium_unclassified,Bacterium enrichment culture clone ALO1_GLFRUDD03HAYWB,4,pif4-101,Tolerant,cool history
+S77,100,100,Pseudomonas,Pseudomonas sp. strain 2020GS149,16,pif4-101,Tolerant,cool history
+S78,100,100,Xanthomonas,Xanthomonas maliensis strain CS15KG0LA391,20,pif4-101,Tolerant,cool history
+S79,100,100,Pseudomonas,Pseudomonas sp. NAR9(2),16,pif4-101,Tolerant,cool history
+S83,100,100,Pseudomonas,Pseudomonas putida strain B1,16,pif4-101,Tolerant,cool history
+S85,100,100,Microbacterium,Microbacterium hydrocarbonoxydans strain HR80,11,pif4-101,Tolerant,cool history
+S88,100,100,Bacillus,Bacillus thuringiensis strain FS213P,3,pif4-101,Tolerant,cool history
+S89,100,100,Bacillus,Bacillus paranthracis strain SL1,3,pif4-101,Tolerant,warm history
+S93,100,100,Pseudomonas,Pseudomonas sp. NyZ402,16,pif4-101,Tolerant,cool history
+S95,100,100,Bacillus,Bacillus thuringiensis strain TRQ63,3,pif4-101,Tolerant,warm history
+S96,100,100,Bacillales bacterium,Bacillales bacterium 13B,2,pif4-101,Tolerant,warm history
+S100,100,100,Pseudomonas,Pseudomonas plecoglossicida strain BBM5.1,16,pif4-101,Tolerant,warm history
+S105,100,100,Microbacterium,Microbacterium foliorum strain 22665,11,pif4-101,Tolerant,cool history
+S114,100,100,Bacillus,Bacillus mobilis Mori7.14-21,3,pif4-101,Tolerant,warm history
+S119,100,99.79,Neobacillus,Neobacillus drentensis strain 21860,12,pif4-101,Tolerant,cool history
+S124,100,100,Bacillus,Bacillus toyonensis strain 44r13,3,double mutant,Tolerant,warm history
+S125,100,100,Bacterium_unclassified,Bacterium strain FT11,4,double mutant,Tolerant,warm history
+S126,100,99.2,Bacillus,Bacillus sp. (in: firmicutes) strain 666zxw,3,double mutant,Tolerant,warm history
+S127,99,99.05,Bacillus,Bacillus thuringiensis strain MYSN42,3,double mutant,Tolerant,warm history
+S128,100,100,Bacillus,Bacillus toyonensis strain CONTIG,3,double mutant,Tolerant,cool history
+S131,100,99.38,Bacillus,Bacillus paramobilis strain MSZ-31,3,double mutant,Tolerant,warm history
+S136,99,99.57,Bacillus,Bacillus toyonensis strain 0525-411_001_PCR_LR_1_27F,3,double mutant,Tolerant,warm history
+S138,100,98,Bacillus,Bacillus sp. (in: Bacteria) strain ASH3,3,double mutant,Tolerant,cool history
+S150,100,100,Shinella,Shinella zoogloeoides strain P4-18,18,double mutant,Tolerant,cool history
+S151,100,100,Bacillus,Bacillus anthracis strain Nnr2R7,3,double mutant,Tolerant,cool history
+S153,100,99.48,Uncultured bacterium,"Uncultured bacterium partial 16S rRNA gene, clone 17RHF23",19,double mutant,Tolerant,cool history
+S155,100,100,Shinella,Shinella fusca strain DC-196,18,double mutant,Tolerant,cool history
+S159,99,99.14,Bacterium_unclassified,Bacterium EK-I83 16S ribosomal RNA gene,4,double mutant,Tolerant,cool history
+S172,100,100,Bacillus,Bacillus cereus strain A6,3,wdl4-2,Sensitive,cool history
+S173,100,100,Bacillus,Bacillus sp. N5-665,3,wdl4-2,Sensitive,warm history
+S176,100,99.78,Bacillus,Bacillus cereus strain NBAII-33,3,wdl4-2,Sensitive,warm history
+S177,100,100,Uncultured bacterium,Uncultured bacterium clone GW_KT7_2013-22-Oct_smx767.ab1,19,wdl4-2,Sensitive,warm history
+S178,100,100,Bacillus,Bacillus thuringiensis serovar kurstaki strain KSH1,3,wdl4-2,Sensitive,warm history
+S180,100,100,Bacillus,Bacillus albus strain P112,3,wdl4-2,Sensitive,cool history
+S181,100,100,Bacillus,Bacillus sp. N5-665 chromosome,3,wdl4-2,Sensitive,warm history
+R1,100,100,Uncultured bacterium,Uncultured bacterium clone B05_MSD120,19,wdl4-2,Sensitive,warm history
+R2,100,100,Bacillus,Uncultured Bacillus sp. clone JW-1,3,wdl4-2,Sensitive,cool history
+R3,100,99.68,Brevibacillus,Brevibacillus centrosporus strain L3,5,wdl4-2,Sensitive,cool history
+R5,99,100,Microbacterium,Microbacterium sp. strain A1X1R5,11,wdl4-2,Sensitive,cool history
+R6,100,100,Peribacillus,Peribacillus butanolivorans strain TRM86221,13,wdl4-2,Sensitive,cool history
+R7,100,99.27,Heyndrickxia,Heyndrickxia oleronia strain DSM 9356,9,wdl4-2,Sensitive,cool history
+R8,100,99.27,Bacillus,Bacillus sp. clone JW-1,3,wdl4-2,Sensitive,cool history

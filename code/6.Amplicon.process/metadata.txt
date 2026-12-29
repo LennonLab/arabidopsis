@@ -1,0 +1,79 @@
+#SampleID	Genotype	Temperature	Sample_type
+S1	WT	Ambient	Rhizosphere
+S2	WT	Ambient	Rhizosphere
+S3	WT	Ambient	Rhizosphere
+S4	WT	Ambient	Rhizosphere
+S5	WT	Ambient	Rhizosphere
+S6	WT	Ambient	Rhizosphere
+S7	wdl4.2	Ambient	Rhizosphere
+S8	wdl4.2	Ambient	Rhizosphere
+S9	wdl4.2	Ambient	Rhizosphere
+S10	wdl4.2	Ambient	Rhizosphere
+S11	wdl4.2	Ambient	Rhizosphere
+S12	wdl4.2	Ambient	Rhizosphere
+S13	phyB.9	Ambient	Rhizosphere
+S14	phyB.9	Ambient	Rhizosphere
+S15	phyB.9	Ambient	Rhizosphere
+S16	phyB.9	Ambient	Rhizosphere
+S17	phyB.9	Ambient	Rhizosphere
+S18	phyB.9	Ambient	Rhizosphere
+S19	pif4.101	Ambient	Rhizosphere
+S20	pif4.101	Ambient	Rhizosphere
+S21	pif4.101	Ambient	Rhizosphere
+S22	pif4.101	Ambient	Rhizosphere
+S23	pif4.101	Ambient	Rhizosphere
+S24	pif4.101	Ambient	Rhizosphere
+S25	double.mutant	Ambient	Rhizosphere
+S26	double.mutant	Ambient	Rhizosphere
+S27	double.mutant	Ambient	Rhizosphere
+S28	double.mutant	Ambient	Rhizosphere
+S29	double.mutant	Ambient	Rhizosphere
+S30	double.mutant	Ambient	Rhizosphere
+S31	WT	Warming	Rhizosphere
+S32	WT	Warming	Rhizosphere
+S33	WT	Warming	Rhizosphere
+S34	WT	Warming	Rhizosphere
+S35	WT	Warming	Rhizosphere
+S36	WT	Warming	Rhizosphere
+S37	wdl4.2	Warming	Rhizosphere
+S38	wdl4.2	Warming	Rhizosphere
+S39	wdl4.2	Warming	Rhizosphere
+S40	wdl4.2	Warming	Rhizosphere
+S41	wdl4.2	Warming	Rhizosphere
+S42	wdl4.2	Warming	Rhizosphere
+S43	phyB.9	Warming	Rhizosphere
+S44	phyB.9	Warming	Rhizosphere
+S45	phyB.9	Warming	Rhizosphere
+S46	phyB.9	Warming	Rhizosphere
+S47	phyB.9	Warming	Rhizosphere
+S48	phyB.9	Warming	Rhizosphere
+S49	pif4.101	Warming	Rhizosphere
+S50	pif4.101	Warming	Rhizosphere
+S51	pif4.101	Warming	Rhizosphere
+S52	pif4.101	Warming	Rhizosphere
+S53	pif4.101	Warming	Rhizosphere
+S54	pif4.101	Warming	Rhizosphere
+S55	double.mutant	Warming	Rhizosphere
+S56	double.mutant	Warming	Rhizosphere
+S57	double.mutant	Warming	Rhizosphere
+S58	double.mutant	Warming	Rhizosphere
+S59	double.mutant	Warming	Rhizosphere
+S60	double.mutant	Warming	Rhizosphere
+S61	original.soil	Natural	Original soil
+S62	original.soil	Natural	Original soil
+S63	original.soil	Natural	Original soil
+S64	original.soil	Natural	Original soil
+S65	original.soil	Natural	Original soil
+S66	original.soil	Natural	Original soil
+S67	Unplanted.soil	Ambient	Unplanted soil
+S68	Unplanted.soil	Ambient	Unplanted soil
+S69	Unplanted.soil	Ambient	Unplanted soil
+S70	Unplanted.soil	Ambient	Unplanted soil
+S71	Unplanted.soil	Ambient	Unplanted soil
+S72	Unplanted.soil	Ambient	Unplanted soil
+S73	Unplanted.soil	Warming	Unplanted soil
+S74	Unplanted.soil	Warming	Unplanted soil
+S75	Unplanted.soil	Warming	Unplanted soil
+S76	Unplanted.soil	Warming	Unplanted soil
+S77	Unplanted.soil	Warming	Unplanted soil
+S78	Unplanted.soil	Warming	Unplanted soil
