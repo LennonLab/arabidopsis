@@ -1,0 +1,619 @@
+---
+title: "StrainThermoresponses"
+author: "Jipeng Luo"
+date: "2026-12-22"
+output: pdf_document
+---
+
+## Resposnes of individual strains to warming, strain heat sensitivity
+
+# Load packages
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tidyverse)
+library(ggnewscale)
+library(lme4)
+library(lmerTest)
+library(emmeans)
+```
+
+
+# Import strains' maximum growth rate at 22 and 28℃
+
+```{r}
+growth <- read.csv("../../data/5.MicroInoculation/Maximum growth rate.22_25.csv", header = T)
+taxa <- read.csv("../../data/5.MicroInoculation/Blast results of 86 isolates.csv", header = T)
+
+growth01 <- inner_join(growth[1:94,], taxa, by = "ID")
+rownames(growth01) <- growth01[, 1]
+
+# define if a strain is warm-adapted or cool-adapted
+df <- growth01 %>%
+  mutate(Adaptation = case_when(
+    umax.28 > umax.22 ~ "warm adapted",
+    umax.28 < umax.22 ~ "cool adapted",
+    TRUE ~ "no change"
+  ))
+
+
+# 2. convert into long table
+df_long <- df %>%
+  pivot_longer(
+    cols = c(umax.22, umax.28),
+    names_to = "Temperature",
+    values_to = "umax") %>%
+  mutate(Temperature = factor(Temperature, levels = c("umax.22", "umax.28")))
+
+
+# GLM tests effects of factors on μmax
+summary(glm(umax ~ Phenotype+Thermal.history+Phenotype:Thermal.history, data = df_long))
+summary(glm(umax ~ Phenotype*Thermal.history, data = df_long))
+
+
+# 3. Plot the changes of μmax among strains with cool or wamring history
+ggplot(df_long, aes(x = Temperature, y = umax, group = ID, color= Genus)) +
+  geom_line(alpha = 0.7, linewidth = 0.7, color = "gray40") +
+  geom_point(size = 3, alpha = 0.7) +
+  scale_x_discrete(expand = expansion(mult = c(0.25, 0.25))) +
+  #geom_text(aes(label = ID), size = 5) +
+  facet_wrap(.~Thermal.history, scales = "free_y") +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 14, colour = "black"),
+    axis.text = element_text(size = 12, colour = "black"),
+    axis.title = element_text(size = 14, colour = "black")) +
+  labs(x = "Temperature treatment", y = expression("Maximum growth rate (" * mu[max] * ")"))
+
+
+
+# 3. Calculate the percentage response intensity of the growth rate for each bacteria, 
+# using this value as the line thickness
+
+df <- growth01 %>%
+  mutate(
+    isolate_id = row_number(),
+    Adaptation = case_when(
+      umax.28 > umax.22 ~ "warm adapted",
+      umax.28 < umax.22 ~ "cool adapted",
+      TRUE ~ "no change"),
+    pct_change = case_when(
+      is.na(umax.22) | is.na(umax.28) ~ NA_real_,
+      umax.22 == 0 ~ NA_real_,
+      TRUE ~ (umax.28 - umax.22) / umax.22 * 100),
+    pct_change_abs = abs(pct_change)
+  ) %>%
+  group_by(Adaptation) %>%
+  mutate(
+      lw_group = (pct_change_abs - min(pct_change_abs, na.rm = TRUE)) /
+      (max(pct_change_abs, na.rm = TRUE) - min(pct_change_abs, na.rm = TRUE)) ) %>%
+  ungroup()   # lw_group refers to absolute percentage changes relative to temperature gap
+
+table(df$Adaptation)
+
+# convert to long table
+df_long01 <- df %>%
+  pivot_longer(
+    cols = c(umax.22, umax.28),
+    names_to = "Temperature",
+    values_to = "umax") %>%
+  mutate(
+    Temperature = factor(Temperature, levels = c("umax.22", "umax.28")),
+    Adaptation = factor(Adaptation, levels = c("cool adapted", "warm adapted", "no change"))  )
+
+# Plot
+p1 <- ggplot(df_long01, aes(x = Temperature, y = umax, group = isolate_id, color = Genus)) +
+  geom_line(aes(linewidth = lw_group), alpha = 0.8) +
+  geom_point(size = 3.5, alpha = 0.75) +
+  facet_wrap(~Adaptation, scales = "free_y") +
+  scale_linewidth(range = c(0.2, 1.5), guide = "none") +
+  theme_bw() +
+  scale_x_discrete(expand = expansion(mult = c(0.2, 0.2))) +
+  theme(
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 16, colour = "black"),
+    axis.text = element_text(size = 16, colour = "black"),
+    axis.title = element_text(size = 16, colour = "black"),
+    legend.text = element_text(size = 14, colour = "black")  ) +
+  labs(x = "Temperature treatment", y = expression("Maximum growth rate (" * mu[max] * ")"))
+
+p1
+#ggsave("./Output/Absolute percentage change of Max. growth rate.pdf", p1, width = 12, height = 5.5)
+```
+
+
+# Relative growth changes of strains with different thermal history
+
+```{r}
+df <- growth01 %>%
+  mutate(isolate_id = row_number(),
+    Thermal_response = case_when(
+      is.na(umax.22) | is.na(umax.28) ~ NA_character_,
+      umax.28 > umax.22 ~ "Warm-responsive",
+      umax.28 < umax.22 ~ "Cool-responsive",
+      TRUE ~ "Unchanged"),
+    
+    pct_change = case_when(
+      is.na(umax.22) | is.na(umax.28) ~ NA_real_,
+      umax.22 == 0 ~ NA_real_,
+      TRUE ~ (umax.28 - umax.22) / umax.22 * 100),
+    pct_change_abs = abs(pct_change)
+  )
+
+
+df_long <- df %>%
+  filter(!is.na(Thermal_response)) %>%
+  pivot_longer(
+    cols = c(umax.22, umax.28),
+    names_to = "Temperature",
+    values_to = "umax"
+  ) %>%
+  mutate(
+    Temperature = factor(
+      Temperature,
+      levels = c("umax.22", "umax.28"),
+      labels = c("22°C", "28°C")
+    ),
+    
+    Thermal_response = factor(
+      Thermal_response,
+      levels = c(
+        "Cool-responsive",
+        "Warm-responsive",
+        "Unchanged"
+      )
+    )
+  )
+
+
+p3 <- ggplot(df_long, aes(x = Temperature, y = umax, group = isolate_id, color = Genus)) +
+  geom_line(aes(linewidth = pct_change_abs), alpha = 0.8) +
+  geom_point(size = 3.5, alpha = 0.75) +
+  facet_wrap( ~ Thermal_response, scales = "free_y") +
+  scale_linewidth(range = c(0.2, 1.5), name = "Relative growth change (%)") +
+  scale_x_discrete( expand = expansion(mult = c(0.2, 0.2))) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 16, colour = "black"),
+    axis.text = element_text(size = 16, colour = "black"),
+    axis.title = element_text(size = 16, colour = "black"),
+    legend.text = element_text(size = 14, colour = "black")  ) +
+  labs(x = "Incubation temperature", y = expression("Maximum growth rate (" * mu[max] * ")"))
+
+p3
+#ggsave("./Output/Relative growth change under different Thermal history.pdf", p3, width = 18, height = 6.3)
+
+# Figure X. Thermal growth responses of bacterial isolates to elevated incubation temperature. 
+# Each line represents an individual bacterial isolate, connecting its maximum growth rates μmax 
+# measured at 22°C and 28°C. Isolates were classified as cool-responsive or warm-responsive according to 
+# the direction of their growth responses to elevated temperature. Line colors indicate taxonomic 
+# affiliation at the genus level, and line widths represent the absolute magnitude of relative changes in
+# maximum growth rate.
+
+p4 <- ggplot(df_long, aes(x = Temperature, y = umax, group = isolate_id)) +
+
+  geom_line(aes(linewidth = pct_change_abs, color = Thermal.history), alpha = 0.8) +
+  #geom_text(aes(label = rownames(df_long), size= 5)) +
+  scale_color_manual(
+    values = c("cool history"="#00bfc4", "warm history"="#f8766d"), name = "Thermal history" ) +
+
+  new_scale_color() +
+
+  geom_point(aes(color = Genus), size = 3.5, alpha = 0.75) +
+  facet_wrap(~Host, scales = "free_y") +
+  scale_linewidth(range = c(0.2, 1.5), guide = "none") +
+  scale_x_discrete(expand = expansion(mult = c(0.2, 0.2))) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 16, colour = "black"),
+    axis.text = element_text(size = 16, colour = "black"),
+    axis.title = element_text(size = 16, colour = "black"),
+    legend.text = element_text(size = 14, colour = "black")) +
+  labs(x = "Temperature treatment", y = expression(mu[max]))
+
+p4
+#ggsave("./Output/Relative growth changes between hosts.pdf", p4, width = 18, height = 6.3)
+```
+
+
+# Does a history of soil warming enhance the growth adaptation of bacterial isolates to elevated temperatures?
+
+```{r}
+df_long01 <- df %>%
+  filter(!is.na(umax.22), !is.na(umax.28)) %>%
+  mutate(
+    Adaptation = case_when(
+      umax.28 > umax.22 ~ "Warm-responsive",
+      umax.28 < umax.22 ~ "Cool-responsive",
+      TRUE ~ "Unchanged"
+    )
+  ) %>%
+  pivot_longer(
+    cols = c(umax.22, umax.28),
+    names_to = "Temperature",
+    values_to = "umax"
+  ) %>%
+  mutate(
+    Temperature = factor(
+      Temperature,
+      levels = c("umax.22", "umax.28"),
+      labels = c("22", "28")
+    ),
+    
+    Adaptation = factor(
+      Adaptation,
+      levels = c(
+        "Cool-responsive",
+        "Warm-responsive",
+        "Unchanged"
+      )
+    ),
+    
+    Thermal.history = factor(
+      Thermal.history,
+      levels = c("cool history", "warm history")
+    )
+  )
+
+
+# Color only the connections based on thermal tolerance
+# Are bacterial isolates from warm-treated soils more resistant to experimental warming?
+
+p5 <- ggplot(df_long01, aes(x = Temperature, y = umax, group = isolate_id)) +
+  geom_line(aes(color = Adaptation), alpha = 0.85, linewidth = 0.6) +
+  geom_point(size = 3.5, alpha = 0.35, color = "black") +
+  scale_color_manual(values = c("Warm-responsive"= "#f8766d", "Cool-responsive"= "#00bfc4", "Unchanged"= "grey70"),
+                    name = "Thermal response") +
+  facet_wrap( ~ Thermal.history, scales = "fixed") +
+  scale_x_discrete(expand = expansion(mult = c(0.2, 0.2))) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 17, colour = "black"),
+    axis.text = element_text(size = 16, colour = "black"),
+    axis.title = element_text(size = 16, colour = "black"),
+    legend.text = element_text(size = 14, colour = "black")  ) +
+  labs(x = "Incubation temperature (°C)", y = expression("Maximum growth rate (" * mu[max] * ")"))
+
+p5
+ggsave("./Output/Changes in Max. growth rate under different thermal histories.pdf", p5, width = 10, height = 5.5)
+
+summary(glm(umax ~ Phenotype+Thermal.history+Phenotype:Thermal.history, data = df_long))
+```
+
+
+#  Question 1 — Response frequency 
+# Has historical warming increased the proportion of warm-responsive strains?
+# Analyze changes in the Composition of the Response Phenotype
+
+```{r}
+df_test <- df %>%
+  filter(
+    !is.na(umax.22),
+    !is.na(umax.28),
+    Thermal.history %in% c("cool history", "warm history")
+  ) %>%
+  mutate(
+    Adaptation = case_when(
+      umax.28 > umax.22 ~ "Warm-responsive",
+      umax.28 < umax.22 ~ "Cool-responsive",
+      TRUE ~ "Unchanged"
+    ),
+
+    Adaptation = factor(
+      Adaptation,
+      levels = c("Cool-responsive", "Warm-responsive", "Unchanged")
+    ),
+
+    Thermal.history = factor(
+      Thermal.history,
+      levels = c("cool history", "warm history")
+    )
+  )
+
+# Step 1. Count the number of strains in different historical contexts
+table(df_test$Thermal.history, df_test$Adaptation)
+
+# proportion
+prop.table(table(df_test$Thermal.history, df_test$Adaptation), margin = 1)
+
+
+# Step 2. organize counts and proportion
+
+response_prop <- df_test %>%
+  group_by(Thermal.history, Adaptation) %>%
+  summarise(
+    n = n(),
+    .groups = "drop"
+  ) %>%
+  group_by(Thermal.history) %>%
+  mutate(
+    total = sum(n),
+    proportion = n / total,
+    percentage = proportion * 100
+  ) %>%
+  ungroup()
+
+response_prop
+
+
+# Step 3.  Fisher's exact test
+# The central hypothesis is whether “warm history” increases the proportion of positively responsive strains; 
+# it is recommended that strains be classified into “warm-responsive” and other response types.
+
+df_test <- df_test %>%
+  mutate(
+    Response = if_else(
+      Adaptation == "Warm-responsive",
+      "Warm-responsive",
+      "Non-warm-responsive"
+    ),
+
+    Response = factor(Response, levels = c("Non-warm-responsive", "Warm-responsive")))
+
+response_table <- table(df_test$Thermal.history,  df_test$Response)
+
+response_table
+
+# Has historical warming increased the proportion of warm-responsive strains?  The answer is yes.
+
+fisher.test(response_table)  # Fisher's Exact Test, p-value = 0.001003; odds ratio, 5.916974 
+# If the results are significant and the proportion of warm-responsive strains is higher in the
+# “warm history” group, this supports your first hypothesis.
+
+
+# Step 4. Creating a Scale-Stacked Bar Chart
+p6 <- ggplot(response_prop, aes(x = Thermal.history, y = percentage, fill = Adaptation)) +
+  geom_col(width = 0.6, color = "black", linewidth = 0.3, alpha = 0.8) +
+  geom_text(aes(label = paste0(round(percentage, 1), "%")), position = position_stack(vjust = 0.5), size = 5) +
+  scale_fill_manual(
+    values = c(
+      "Cool-responsive" = "#00bfc4",
+      "Warm-responsive" = "#f8766d",
+      "Unchanged" = "grey80" ),
+    breaks = c(
+      "Cool-responsive",
+      "Warm-responsive",
+      "Unchanged" ),
+    name = "Thermal response") +
+  
+  scale_y_continuous(breaks = seq(0, 100, 20), expand = expansion(mult = c(0, 0.05))) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_text(size = 14, colour = "black"),
+    axis.title = element_text(size = 16, colour = "black"),
+    legend.text = element_text(size = 12, colour = "black"),
+    legend.title = element_text(size = 13)) +
+  labs(x = "Thermal history", y = "Proportion of bacterial isolates (%)")
+
+p6
+ggsave("./Output/Proportion of warm- and cool-responsive strains with different thermal history.pdf", p6, width = 6, height = 4.5)
+```
+
+
+# Question 2 — Response magnitude
+# Does the historical warming increase the magnitude of the strain's positive growth response to subsequent warming?  # Changes in the intensity of the temperature response
+
+```{r}
+#For example, two strains with growth rates increased by 1% and 200%, respectively, are both classified as “Warm-responsive” in the previous classification, but their response intensities are clearly different.
+
+# Step 1. Calculate three temperature response metrics
+
+df_response <- df %>%
+  filter(
+    !is.na(umax.22),
+    !is.na(umax.28)  ) %>%
+  mutate(
+    # Absolute change in growth rate
+    delta_umax = umax.28 - umax.22,
+    
+    # Percentage change in growth rate
+    pct_change = if_else(
+      umax.22 > 0,
+      (umax.28 - umax.22) / umax.22 * 100,
+      NA_real_  ),
+    
+    # Log response ratio
+    lnRR = if_else(
+      umax.22 > 0 & umax.28 > 0,
+      log(umax.28 / umax.22),
+      NA_real_)
+  )
+
+# Use the log response ratio (lnRR) as a measure of relative temperature response, while also using absolute changes as a supplementary measure
+
+# - lnRR > 0：Warming promotes growth
+# - lnRR = 0：Growth rate remains unchanged
+# - lnRR < 0：Warming inhibits growth
+
+# Step 2. Descriptive statistics
+
+df_response %>%
+  group_by(Thermal.history) %>%
+  summarise(
+    n = sum(!is.na(lnRR)),
+    mean_lnRR = mean(lnRR, na.rm = TRUE),
+    sd_lnRR = sd(lnRR, na.rm = TRUE),
+    median_lnRR = median(lnRR, na.rm = TRUE),
+    mean_pct_change = mean(pct_change, na.rm = TRUE),
+    median_pct_change = median(pct_change, na.rm = TRUE)
+  )
+
+# Step 3. Comparison of Temperature Responses for Different Thermal Histories
+
+wilcox.test(lnRR ~ Thermal.history, data = df_response)  # p-value = 0.0002194
+
+# or test with the linear model
+model1 <- lm(lnRR ~ Thermal.history, data = df_response)
+
+summary(model1)
+anova(model1)
+confint(model1)
+# If the lnRR corresponding to “warm history” is significantly higher, this indicates that strains from the historical warming source exhibit a stronger positive relative temperature response or a weaker negative response.
+
+
+# Step 4. Plot a box-and-whisker plot of the temperature response effect
+
+# Define the order of thermal history
+df_response$Thermal.history <- factor(df_response$Thermal.history, levels = c("cool history", "warm history"))
+
+# Define colors
+history.colors <- c("cool history" = "#00BFC4", "warm history" = "#F8766D")
+
+# Create the boxplot
+p7 <- ggplot(df_response, aes(x = Thermal.history, y = lnRR)) +
+  # Background: positive response
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0, ymax = Inf, fill = "#F8766D", alpha = 0.08) +
+  # Background: negative response
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = "#00BFC4", alpha = 0.08) +
+  # Zero reference line
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40", linewidth = 0.7) +
+  # Horizontal caps of boxplot whiskers
+  stat_boxplot(geom = "errorbar", width = 0.20, linewidth = 0.7, color = "black") +
+  # Boxplots
+  geom_boxplot(aes(fill = Thermal.history), width = 0.37, alpha = 0.50, linewidth = 0.75,
+               color = "black", outlier.shape = NA, fatten = 2) +
+  # Individual observations
+  geom_jitter(aes(fill = Thermal.history), shape = 21, color = "black", stroke = 0.35, width = 0.13,
+              height = 0, size = 3.3, alpha = 0.75, seed = 123) +
+  # Positive response label
+  annotate("text", x = 2.44, y = Inf, label = "Positive response", color = "#D96B60", size = 5,
+           hjust = 1, vjust = 1.5) +
+  # Negative response label
+  annotate("text", x = 2.44, y = -Inf, label = "Negative response", color = "#00A0A8",
+           size = 5, hjust = 1, vjust = -0.8) +
+  # Fill colors
+  scale_fill_manual(values = history.colors) +
+  # X-axis labels
+  scale_x_discrete(labels = c("cool history" = "Cool history", "warm history" = "Warm history"),
+                   expand = expansion(add = 0.52)) +
+  # Y-axis settings
+  scale_y_continuous(expand = expansion(mult = c(0.08, 0.08))) +
+  # Axis titles
+  labs(x = "Thermal history", y = expression(ln(mu[28]/mu[22])) ) +
+  # Theme settings
+  theme_classic(base_size = 16) +
+  theme(panel.grid = element_blank(),
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "#FAFAFA", color = NA),
+        axis.line = element_line(color = "black", linewidth = 0.8),
+        axis.ticks = element_blank(),
+        axis.text.x = element_text(size = 17, color = "black", margin = margin(t = 8)),
+        axis.text.y = element_text(size = 15, color = "black", margin = margin(r = 8)),
+        axis.title.x = element_text(size = 18, margin = margin(t = 10)),
+        axis.title.y = element_text(size = 18, margin = margin(r = 10)),
+        legend.position = "none",
+        plot.margin = margin(10, 10, 10, 10)
+  )
+
+p7  # Warm history: The temperature response of the source strain has shifted overall toward positive values.
+ggsave("./Output/Thermal responses of strains experienced warm histories.pdf", p7, width = 5, height = 5.5)
+
+```
+
+
+# Question 3 — Growth performance
+# Do strains derived from historical sources exhibit higher growth rates at higher culture temperatures? Actual growth performance under high-temperature conditions
+
+```{r}
+# Step 1. Set the order of factors
+growth <- read.csv("../../data/5.MicroInoculation/Maximum growth rate.22_25.csv", header = T)
+taxa <- read.csv("../../data/5.MicroInoculation/Blast results of 86 isolates.csv", header = T)
+
+growth01 <- inner_join(growth[1:94,], taxa, by = "ID", relationship = "one-to-one")
+rownames(growth01) <- growth01[, 1]
+
+# define if a strain is warm-adapted or cool-adapted
+df <- growth01 %>%
+  ungroup() %>%
+  mutate(
+    isolate_id = factor(ID),
+    Adaptation = case_when(
+      is.na(umax.22) | is.na(umax.28) ~ NA_character_,
+      umax.28 > umax.22 ~ "warm adapted",
+      umax.28 < umax.22 ~ "cool adapted",
+      TRUE ~ "no change"  ),
+
+    delta_umax = umax.28 - umax.22,
+    pct_change = if_else(umax.22 > 0, (umax.28 - umax.22) / umax.22 * 100,  NA_real_),
+    pct_change_abs = abs(pct_change),
+    
+    lnRR = if_else(umax.22 > 0 & umax.28 > 0, log(umax.28 / umax.22), NA_real_ ))
+
+# Convert data to long format
+df_long01 <- df %>%
+  filter(
+    !is.na(umax.22),
+    !is.na(umax.28)  ) %>%
+  pivot_longer(
+    cols = c(umax.22, umax.28),
+    names_to = "Temperature",
+    values_to = "umax"  ) %>%
+  mutate(
+    Temperature = factor(
+      Temperature,
+      levels = c("umax.22", "umax.28")),
+
+    Adaptation = factor(Adaptation, levels = c("cool adapted", "warm adapted", "no change")),
+    Thermal.history = factor(Thermal.history, levels = c("cool history", "warm history")) )
+
+
+df_long01$Thermal.history <- factor(df_long01$Thermal.history, levels = c("cool history", "warm history"))
+df_long01$Temperature <- factor(df_long01$Temperature, levels = c("umax.22", "umax.28"))
+
+
+# Step 2. Building a Mixed-Effects Model
+
+model1 <- lmer(umax ~ Thermal.history * Temperature + (1 | isolate_id), data = df_long01)
+
+summary(model1)
+anova(model1) # Thermal.history × Temperature, Estimate=0.082, P = 0.0141*
+confint(model1, parm = "beta_", method = "Wald")
+
+# Model term,
+# Thermal.history: Are there differences in the overall growth capacity of strains from different historical backgrounds?
+# Temperature:	Has the current warming generally altered the growth rate of the strain?
+# Thermal.history × Temperature:	Has historical warming altered the strain's response to current warming?  Yes
+# Under the reference conditions described above, if the interaction term coefficient is positive and significant, this indicates that the average absolute growth response of strains from the “warm history” group is significantly higher than that of strains from the “cool history” group.
+
+
+# Step 3. Perform a post-hoc comparison
+
+# A Comparison of 22°C and 28°C in Different Historical Contexts
+emm1 <- emmeans(model1,  ~ Temperature | Thermal.history)
+contrast1 <- pairs(emm1, reverse = TRUE)
+
+summary(contrast1, by = NULL, adjust = "holm")
+pairs(emm1, reverse = TRUE, adjust = "holm")
+
+
+# This can answer whether warming has significantly promoted or inhibited growth in various historical contexts.
+# A Comparison of Two Historical Backgrounds at Different Incubation Temperatures
+emm2 <- emmeans(model1,  ~ Thermal.history | Temperature)
+contrast2 <- pairs(emm2, reverse = TRUE)
+
+summary(contrast2, by = NULL, adjust = "holm")
+
+
+# At 28°C, do the source strains from the “warm history” group exhibit higher actual growth rates?
+# Directly compare the differences in the temperature rise responses between the two groups:
+emm3 <- emmeans(model1,  ~ Thermal.history * Temperature)
+contrast(emm3,  interaction = c("revpairwise", "revpairwise"))
+
+
+# Bacterial isolates exhibited contrasting growth responses to elevated incubation temperature. 
+# Isolates originating from warmed soils were more likely to increase their maximum growth rates at 28°C than 
+# those originating from control soils. Consistent with this pattern, isolates with a warm history exhibited
+# higher log response ratios. The significant interaction between thermal history and incubation 
+# temperature further indicated that prior exposure to soil warming altered bacterial growth responses to 
+# subsequent warming.
+```
+
+
+

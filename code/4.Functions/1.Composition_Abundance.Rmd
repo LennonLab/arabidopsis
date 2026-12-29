@@ -1,0 +1,190 @@
+---
+title: "Functional composition and abundance"
+author: "Jipeng Luo"
+date: "2026-12-20"
+output: pdf_document
+---
+
+# Funtional gene composition and abundance
+
+# Load packages
+
+```{r}
+library(vegan)
+library(ggplot2)
+library(GUniFrac)
+library(ape)
+library(phangorn)
+library(vegan)
+```
+
+
+# Calculate Bray-Curtis dissimilarity
+
+```{r}
+spe <- read.csv("../../data/4.Functions/KO.abundance_TPM.csv", header = T, row.names = 1)
+
+# hellinger transformed
+comm_hel <- decostand(spe, method = "hellinger")
+spe.bray <- vegdist(t(comm_hel), "bray")
+head(spe.bray)
+write.csv(as.matrix(spe.bray), file = "./Output/Bray_Curtis_KO.csv")
+```
+
+
+```{r}
+design <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = T, row.names = 1, stringsAsFactors = F)
+
+dw01 <- read.csv("./Output/Bray_Curtis_KO.csv", header=T, row.names=1, stringsAsFactors=F) # Bray_Curtis.distance, weighted.unifrac
+dw <- dw01[rownames(design), rownames(design)]
+
+# Impact of temperature and genotype
+adonis2(dw ~ Temperature*Genotype, data = design, permutations = 999)
+# Temperature, R2 = 0.054***, Genotype, R2 = 0.189***, T x G, R2 = 0.158***
+
+# Impact of temperature and Trait
+adonis2(dw ~ Temperature*Trait, data = design, permutations = 999)
+# Temperature, R2 = 0.054***, Genotype, R2 = 0.126***, T x G, R2 = 0.113***
+```
+
+# Plot variation explained
+
+```{r}
+df <- c(0.054,0.189,0.158,0.599)
+dx <- c("Temperature","Genotype","TxG","Residual")
+dd <- data.frame(variation = df, factor = dx)
+dd$factor <- factor(dd$factor, levels = c("Residual","TxG","Temperature","Genotype"))
+colors <- c("Genotype"="#ee8961","Temperature"="#f8c073","TxG"="#fcdbc6","Residual"="gray95")
+
+theme_set(theme_bw())
+p1 <- ggplot(dd, aes(x = "", y = variation, fill = factor)) +
+  geom_col(width = 0.6) +
+  ylab("Variation explained (%)") + xlab("") + 
+  scale_fill_manual(values = colors) +
+  scale_y_continuous(limits = c(0,1), breaks = seq(0,1,0.2),
+                     labels = c("0","20","40","60","80","100")) +
+  theme(panel.border = element_blank(), 
+        axis.text.x = element_text(size = 17, colour="black", angle = 0, hjust = 1, vjust = 1),
+        axis.text.y = element_text(size = 17, colour="black"),
+        axis.title = element_text(size = 17), axis.line = element_line(size = 1),
+        legend.text = element_text(size = 17),
+        strip.text = element_text(size = 17),
+        panel.grid = element_blank(),
+        panel.background = element_rect(color ="black",size= .8),
+        legend.title = element_blank())
+
+p1
+ggsave("./Output/Variation explained_Trait.pdf", p1, width = 3.8, height = 6)
+```
+
+# The effects of genotype under ambient and warming conditions
+
+```{r}
+# Genotypic effect under ambient condition
+design.temp <- subset(design, Temperature == "Ambient") 
+dw <- dw01[rownames(design.temp), rownames(design.temp)]
+adonis2(dw ~ Genotype, data = design.temp, permutations = 9999) # R2 = 0.363, P < 2e-04
+
+
+# Genotypic effect under warming condition
+design.temp <- subset(design, Temperature == "Warming") 
+dw <- dw01[rownames(design.temp), rownames(design.temp)]
+adonis2(dw ~ Genotype, data = design.temp, permutations = 9999) # R2 = 0.369, P < 2e-04
+
+
+# Warming effects on sensitive genotypes
+design.geno <- subset(design, Trait == "Sensitive")
+dw <- dw01[rownames(design.geno), rownames(design.geno)]
+adonis2(dw ~ Temperature, data = design.geno, permutations = 9999) # R2 = 0.010, P = 0.052
+
+
+# Warming effects on tolerant genotypes
+design.geno <- subset(design, Trait == "Tolerant")
+dw <- dw01[rownames(design.geno), rownames(design.geno)]
+adonis2(dw ~ Temperature, data = design.geno, permutations = 9999) # R2 = 0.243, P < 2e-04
+
+
+# Unplanted soil
+design.unp <- subset(design, Genotype == "Unplanted.soil")
+dw <- dw01[rownames(design.unp), rownames(design.unp)]
+adonis2(dw ~ Temperature, data = design.unp, permutations = 9999) # R2 = 0.324, P = 0.314
+```
+
+
+# PCoA plot
+
+```{r}
+design01 <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = T, row.names = 1, stringsAsFactors = F)
+design <- design01[1:32,]
+dw01 <- read.csv("./Output/Bray_Curtis_KO.csv", header=T, row.names=1, stringsAsFactors=F)
+dw <- dw01[rownames(design), rownames(design)]
+
+# Perform PCoA analyses
+pcoa <- pcoa(dw, correction="none", rn=NULL)
+result <- pcoa$values[ ,"Relative_eig"]
+pro1 = as.numeric(sprintf("%.3f",result[1]))*100
+pro2 = as.numeric(sprintf("%.3f",result[2]))*100
+x = pcoa$vectors
+sample_names = rownames(x)
+pc <- data.frame(pcoa$vectors[, 1:2], design)
+pc$names = sample_names
+legend_title = ""
+xlab = paste("PCoA1 (",pro1,"%)",sep="")
+ylab = paste("PCoA2 (",pro2,"%)",sep="")
+
+
+pc$Genotype <- factor(pc$Genotype, levels = c("wdl4.2","phyB.9","double","pif4.101","Unplanted.soil"), ordered=TRUE)
+pc$Trait <- factor(pc$Trait, levels = c("Sensitive","Tolerant","Unplanted soil"), ordered=TRUE)
+colors.g <-  c("wdl4.2"="#F8766D", "phyB.9"="#A58AFF","double"="#05AA7F","pif4.101"="#05B4DD","Unplanted.soil"="#C49A00")
+colors.t <- c("Ambient"="#00bfc4", "Warming"="#F8766D")
+
+pc$Temperature <- factor(pc$Temperature, levels = c("Ambient","Warming"))
+
+theme_set(theme_bw())
+pca <- ggplot(pc, aes(x= Axis.1, y= Axis.2, color= Genotype)) +
+       geom_point(aes(shape= Temperature), size= 5.5, alpha= 0.9) +  # 
+  #geom_text(aes(label=names), size= 3.5, vjust= -1) + # add label to each sample
+  labs(x=xlab, y=ylab, title = "Bray-Curtis") +
+  geom_hline(yintercept=0, linetype=2, color="gray70") +
+  geom_vline(xintercept=0, linetype=2, color="gray70") +
+  theme(axis.title = element_text(size = 15),
+        axis.text = element_text(size = 15, color="black"),
+        panel.grid = element_blank(),
+        legend.text = element_text(size = 15),
+        legend.position = "right",
+        strip.text = element_text(size = 15)) +
+        scale_shape_manual(values= c(16, 17, 15)) + 
+  scale_color_manual(values = colors.g)
+        
+pca
+#pca1 <- pca + stat_ellipse(type = "norm", level=0.95, linewidth=0.6, linetype=2)
+ggsave("./Output/PCoA_Function_Genotype_no.unplanted.soil.pdf", pca, width = 7, height = 5.3)
+
+
+
+# Color according to Trait
+colors.t <-  c("Sensitive"="#f2923b", "Tolerant"="#5454cc","Unplanted soil"="#9b8732")
+
+theme_set(theme_bw())
+pca1 <- ggplot(pc, aes(x= Axis.1, y= Axis.2, color= Trait)) +
+  geom_point(aes(shape= Temperature), size= 5.5, alpha= 0.8) +  # 
+  #geom_text(aes(label=names), size= 3.5, vjust= -1) + # add label to each sample
+  labs(x=xlab, y=ylab, title="") +
+  geom_hline(yintercept=0, linetype=2, color="gray60") +
+  geom_vline(xintercept=0, linetype=2, color="gray60") +
+  theme(axis.title = element_text(size = 16),
+        axis.text = element_text(size = 16, color="black"),
+        panel.grid = element_blank(),
+        legend.text = element_text(size = 16),
+        legend.position = "right",
+        strip.text = element_text(size = 16)) + #
+  scale_shape_manual(values= c(16, 17, 25)) +
+  scale_color_manual(values = colors.t)
+pca1
+
+pca2 <- pca1 + stat_ellipse(aes(group = Trait), type = "norm", level=0.95, 
+                            linewidth=0.6, linetype=2) # + scale_color_manual(values = irrigation.color)
+pca2
+ggsave("./Output/PCoA_Function_Trait_no.unplanted.soil.pdf", pca1, width = 7, height = 5.3)
+```
+

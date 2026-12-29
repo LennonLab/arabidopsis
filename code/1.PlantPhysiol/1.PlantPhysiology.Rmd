@@ -1,0 +1,488 @@
+---
+title: "1.PlantPhysiology"
+author: "Jipeng Luo"
+date: "2026-12-18"
+output: pdf_document
+---
+
+
+## Statistical analysis of plant physiological parameters among genotypes under different temperatures
+
+# Load packages
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+```
+
+# Plant dry weight
+
+```{r}
+df <- read.csv("../../data/1.PlantPhysiol/Plant_biomass_petri dish.csv", header = T, row.names = 1)
+dim(df)
+source("summarySE.R")
+
+colnames(df)
+# Calculate each statistic
+tgc <- summarySE(df, measurevar = "Single.dry.weight", groupvars=c("Genotype","Temperature"))
+tgc
+
+# Set the parameters for plotting
+genotype.color <- c("wdl4"="#F8766D", "phyB"="#A58AFF","dbmt"="#05AA7F","pif4"="#05B4DD","WT"="#FB61D7")
+temp.color <- c("22" = "#00BFC4", "28" = "#F8766D")
+
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22","28"), ordered = T)
+df$Temperature <- factor(df$Temperature, levels = c("22","28"), ordered = T)
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB","dbmt","pif101","WT"), ordered = T)
+
+
+# Ensure that the genotype sequences for df and tgc are consistent.
+geno_levels <- c("wdl4", "phyB", "dbmt", "pif101", "WT")
+
+df$Genotype <- factor(df$Genotype, levels = geno_levels)
+tgc$Genotype <- factor(tgc$Genotype, levels = geno_levels)
+
+# Mean values at 22°C and 28°C for each genotype
+line_df <- tgc %>%
+  select(Genotype, Temperature, Single.dry.weight) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = Single.dry.weight,
+    names_prefix = "DW_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+
+pd <- position_dodge(width = 0.85)
+p1 <- ggplot(tgc, aes(x= Genotype, y= Single.dry.weight)) + 
+  geom_jitter(data= df, aes(x= Genotype, y = Single.dry.weight, colour = factor(Temperature)), #
+              position = position_jitterdodge(jitter.width = 0.25, dodge.width = 0.85), size = 5, alpha = 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = Single.dry.weight-sd, ymax= Single.dry.weight+sd,
+               group = factor(Temperature)), width = .2, size = 0.9, position = pd, color= "black") +
+  
+  # add linked dashed lines
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = DW_22, yend = DW_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+  # ===== add mean values =====
+  geom_point(data = tgc, aes(y = Single.dry.weight, group = factor(Temperature)),
+             position = pd, size = 5, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme(axis.title.x = element_text(size = 18, colour = "black"),
+        axis.text.x = element_text(size = 18, colour = "black"),
+        axis.text.y = element_text(size = 18, colour = "black", margin = margin(r = 3)),
+        strip.text = element_text(size = 18, colour = "black"),
+        axis.title.y = element_text(size = 18, colour = "black", margin = margin(r = 5)),
+        legend.text = element_text(size = 18, colour = "black"),
+        legend.position = "NA",
+        panel.grid = element_blank()) + 
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x = "", y = "Plant dry biomass (g plant-1)")
+
+p1
+ggsave("./Output/Fig. 1c_Plant.biomass_dry.weight (mean ± SD).pdf", p1, width = 7, height = 6)
+```
+
+
+# Comparison of biomass for each genotype (wdl4, phyB, dbmt, pif101, WT) under ambient and warming conditions
+
+```{r}
+df01 <- df[df$Genotype == "wdl4",]
+t.test(Single.dry.weight ~ Temperature, data = df01)  # p-value = 6.961e-09
+
+df01 <- df[df$Genotype == "phyB",]
+t.test(Single.dry.weight ~ Temperature, data = df01)  # p-value = 2.593e-07
+
+df01 <- df[df$Genotype == "dbmt",]
+t.test(Single.dry.weight ~ Temperature, data = df01)  # p-value = 2.314e-06
+
+df01 <- df[df$Genotype == "pif101",]
+t.test(Single.dry.weight ~ Temperature, data = df01)  # p-value = 0.001491
+
+df01 <- df[df$Genotype == "WT",]
+t.test(Single.dry.weight ~ Temperature, data = df01)  # p-value = 1.207e-05
+```
+
+
+# Plant fresh weight
+
+```{r}
+# Single.fresh.weight
+colnames(df)
+# Calculate each statistic
+tgc <- summarySE(df, measurevar = "Single.fresh.weight", groupvars=c("Genotype","Temperature"))
+tgc
+
+# Set the parameters for plotting
+genotype.color <- c("wdl4"="#F8766D", "phyB"="#A58AFF","dbmt"="#05AA7F","pif4"="#05B4DD","WT"="#FB61D7")
+temp.color <- c("22" = "#00BFC4", "28" = "#F8766D")
+
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22","28"), ordered = T)
+df$Temperature <- factor(df$Temperature, levels = c("22","28"), ordered = T)
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB","dbmt","pif101","WT"), ordered = T)
+
+# Ensure that the genotype order for df and tgc matches.
+geno_levels <- c("wdl4", "phyB", "dbmt", "pif101", "WT")
+
+df$Genotype <- factor(df$Genotype, levels = geno_levels)
+tgc$Genotype <- factor(tgc$Genotype, levels = geno_levels)
+
+# Ensure that the temperature sequence is consistent
+df$Temperature <- factor(df$Temperature, levels = c("22", "28"))
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22", "28"))
+
+# The mean for each genotype at two temperatures
+line_df <- tgc %>%
+  select(Genotype, Temperature, Single.fresh.weight) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = Single.fresh.weight,
+    names_prefix = "FW_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+pd <- position_dodge(width = 0.85)
+p2 <- ggplot(tgc, aes(x= Genotype, y= Single.fresh.weight)) + 
+  geom_jitter(data= df, aes(x= Genotype, y = Single.fresh.weight, colour = factor(Temperature)), 
+              position = position_jitterdodge(jitter.width = 0.25, dodge.width = 0.85), size = 5, alpha = 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = Single.fresh.weight-sd, ymax= Single.fresh.weight+sd,
+               group = factor(Temperature)), width = .2, size = 0.9, position = pd, color= "black") +
+  
+  # add linked dashed lines
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = FW_22, yend = FW_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+  # ===== add mean values =====
+  geom_point(data = tgc, aes(y = Single.fresh.weight, group = factor(Temperature)),
+           position = pd, size = 5, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme(axis.title.x = element_text(size = 18, colour = "black"),
+        axis.text.x = element_text(size = 18, colour = "black"),
+        axis.text.y = element_text(size = 18, colour = "black", margin = margin(r = 3)),
+        strip.text = element_text(size = 18, colour = "black"),
+        axis.title.y = element_text(size = 18, colour = "black", margin = margin(r = 5)),
+        legend.text = element_text(size = 18, colour = "black"),
+        legend.position = "NA",
+        panel.grid = element_blank()) + 
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x = "", y = "Plant fresh biomass (g plant-1)") # + ylim(0.08, 0.52)
+
+p2
+ggsave("./Output/Plant.biomass_fresh.weight (mean ± SD).pdf", p2, width = 7, height = 6)
+
+```
+
+
+# Analysis of hypocotyl length at 22，25，28，30℃
+
+# Load packatges
+
+```{r}
+library(ggplot2)
+library(RColorBrewer)
+```
+
+# Plot
+
+```{r}
+df <- read.csv("../../data/1.PlantPhysiol/hypocotyl_length_data_22_25_28_30℃.csv", header = T, row.names = 1, stringsAsFactors = T)
+dim(df)
+genotype.color <- c("wdl4"="#F8766D", "phyB"="#A58AFF","dbmt"="#05AA7F","pif101"="#05B4DD","WT"="#FB61D7") 
+
+# wt <- subset(df, Time == 5)
+p3 <- ggplot(df, aes(x = Temp02, y = Hypocotyl, colour = Genotype)) +
+  geom_smooth(method=lm, stat = "smooth", formula=y~poly(x,2), se = T, size= 1.3) + 
+  scale_x_continuous(breaks = c(22,25,28,30), labels = c("22°","25°","28°","30°"))  +
+  theme(axis.title = element_text(size = 14, colour = "black"),
+        axis.text = element_text(size = 14, colour = "black"),
+        legend.text = element_text(size = 13, colour = "black"),
+        panel.grid = element_blank()) +
+  xlab('Temperature') + ylab('Hypocotyl length (cm)') +
+  scale_color_manual(values = genotype.color) +
+  geom_jitter(width = 0.3, size = 0.6, alpha= 0.6)
+
+p3
+ggsave("./Output/Hypocotyl_length_at_different_temperatures_scatter.points.pdf", p3, width = 6.5, height = 5.5)
+
+
+p4 <- ggplot(df, aes(x=Temp02, y=Hypocotyl, colour = Genotype)) +
+  geom_smooth(method=lm, stat = "smooth", formula=y~poly(x,2), se = T, size=1.3) +
+  scale_x_continuous(breaks = c(22,25,28,30), labels = c("22°","25°","28°","30°"))  +
+  theme(axis.title = element_text(size = 14, colour = "black"),
+        axis.text = element_text(size = 14, colour = "black"),
+        legend.text = element_text(size = 13, colour = "black"),
+        panel.grid = element_blank()) +
+  xlab('Temperature') + ylab('Hypocotyl length (cm)') +
+  scale_color_manual(values = genotype.color)
+
+p4
+ggsave("./Output/Fig. 1d_Hypocotyl_length_at_different_temperatures.pdf", p4, width = 6.5, height = 5.5)
+
+
+# Combine the two images
+library(ggpubr)
+p11 <- ggarrange(p3, p4, labels = c("a","b"),
+                 nrow= 1,  align = "h")
+
+p11
+ggsave("./Output/Hypocotyl_length_across_temperatures.pdf", p11, width = 14, height = 6.2)
+
+```
+
+
+
+# Analysis of specific leaf area at 22 and 28℃
+
+# Load packatges
+
+```{r}
+library(dplyr)
+library(tidyr)
+```
+
+
+```{r}
+df <- read.csv("../../data/1.PlantPhysiol/Specific leaf area.csv", header = T, row.names = 1, stringsAsFactors = T)
+head(df)
+fit <- aov(SLA ~ Genotype*Temperature, data = df)
+summary(fit)
+
+# pairwise comparison for a genotype between high and low temperature
+df1 <- subset(df, Genotype == "Wild_type")
+t.test(SLA ~ Temperature, data = df1, var.equal = FALSE)
+
+source("summarySE.R")
+tgc <- summarySE(df, measurevar = "SLA", groupvars=c("Genotype","Temperature"))
+tgc
+
+#color <- c("22"="#00BFC4", "28"="#F8766D")
+df$Genotype <- factor(df$Genotype, levels = c("wdl4","phyB-9","double mutant","pif101-4", "Wild_type"))
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB-9","double mutant","pif101-4", "Wild_type"))
+
+
+# Ensure that the temperature sequence is consistent
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22", "28"))
+df$Temperature  <- factor(df$Temperature, levels = c("22", "28"))
+
+# Ensure that the genotype sequences match
+geno_levels <- if (is.factor(tgc$Genotype)) {
+  levels(tgc$Genotype)
+} else {
+  sort(unique(as.character(tgc$Genotype)))
+}
+
+tgc$Genotype <- factor(tgc$Genotype, levels = geno_levels)
+df$Genotype  <- factor(df$Genotype, levels = geno_levels)
+
+# The mean for each genotype at two temperatures
+line_df <- tgc %>%
+  select(Genotype, Temperature, SLA) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = SLA,
+    names_prefix = "SLA_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+
+theme_set(theme_bw())
+p01 <- ggplot(tgc, aes(x= Genotype, y= SLA, fill= factor(Temperature))) + 
+  geom_jitter(data= df, aes(x= Genotype, y = SLA, colour = factor(Temperature)),
+              position = position_jitterdodge(jitter.width = 0.25, dodge.width = 0.85), size= 5, alpha= 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = SLA-se, ymax= SLA+se), 
+                width= .2, size = 0.9, position = position_dodge(0.85)) +
+  
+  # geom_segment
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = SLA_22, yend = SLA_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+  # Mean value
+  geom_point(data = tgc, aes(y = SLA, group = factor(Temperature)),
+            position = position_dodge(0.85), size = 4.0, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme(axis.title.x = element_text(size = 16, colour = "black"),
+        axis.text.x = element_text(size = 16, colour = "black", angle = 30, hjust = 1),
+        axis.text.y = element_text(size = 16, colour = "black", margin = margin(r = 3)),
+        strip.text = element_text(size = 16, colour = "black"),
+        axis.title.y = element_text(size = 16, colour = "black", margin = margin(r = 5)),
+        panel.grid = element_blank(),
+        legend.position = "none"
+        ) +
+  scale_fill_manual(values = c("22"="#00BFC4", "28"="#F8766D")) + 
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x= "", y= "Specific leaf area \n (leaf area/dry weight)") + ylim(600, 1750)
+
+p01
+ggsave("./Output/Specific leaf area.pdf", p01, width = 7.1, height = 6)
+```
+
+
+# Stomatal conductance
+
+```{r}
+df <- read.csv("../../data/1.PlantPhysiol/Stomatal_Ci_Trmmol.csv", header = T, row.names = 1, stringsAsFactors = T)
+dim(df)
+colnames(df)
+
+source("summarySE.R")
+tgc <- summarySE(df, measurevar = "Stomatal", groupvars=c("Genotype", "Temperature"))
+tgc
+
+df$Genotype <- factor(df$Genotype, levels = c("wdl4","phyB-9","double mutant", "pif101-4","wild_type"))
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB-9","double mutant", "pif101-4","wild_type"))
+
+
+# Ensure that the temperature sequence is consistent
+df$Temperature <- factor(df$Temperature, levels = c("22", "28"))
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22", "28"))
+
+# Standardize the Dodge width
+pd <- position_dodge(width = 0.85)
+
+# The mean for each genotype at two temperatures
+line_df <- tgc %>%
+  select(Genotype, Temperature, Stomatal) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = Stomatal,
+    names_prefix = "Stomatal_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+
+theme.plot = theme(axis.title.x = element_text(size = 18, colour = "black"),
+                   axis.text.x = element_text(size = 16, colour = "black", angle = 0, hjust = 0.5),
+                   axis.text.y = element_text(size = 18, colour = "black", margin = margin(r = 3)), 
+                   strip.text = element_text(size = 18, colour = "black"),
+                   axis.title.y = element_text(size = 18, colour = "black", margin = margin(r = 5)),
+                   panel.grid = element_blank(),
+                   #legend.position = "NA",
+                   legend.text = element_text(size = 15)
+                   )
+
+# Stomatal conductance
+theme_set(theme_bw())
+p02 <- ggplot(tgc, aes(x= Genotype, y= Stomatal)) + 
+  geom_jitter(data = df, aes(x = Genotype, y = Stomatal, colour = factor(Temperature)),
+              position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.85), size = 5, alpha = 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = Stomatal - sd, ymax= Stomatal + sd, 
+                group = factor(Temperature)), width= .2, size = 0.9, position = position_dodge(0.85), color= "black") +
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = Stomatal_22, yend = Stomatal_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+geom_point(data = tgc, aes(y = Stomatal, group = factor(Temperature)),
+           position = pd, size = 5, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme.plot +
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x = "", y = "Stomatal conductance \n (mol H2O m-2 g-1")
+
+
+p02
+ggsave("./Output/Stomatal_conductance.pdf", p02, width = 7.5, height = 5.2)
+```
+
+
+# Intercellular CO2 concentration
+
+```{r}
+tgc <- summarySE(df, measurevar = "Ci", groupvars=c("Genotype", "Temperature"))
+tgc
+
+df$Genotype <- factor(df$Genotype, levels = c("wdl4","phyB-9","double mutant", "pif101-4","wild_type"))
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB-9","double mutant", "pif101-4","wild_type"))
+
+# Ensure that the temperature sequence is consistent
+df$Temperature <- factor(df$Temperature, levels = c("22", "28"))
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22", "28"))
+
+# Standardize the Dodge width
+pd <- position_dodge(width = 0.85)
+
+# The mean for each genotype at two temperatures
+line_df <- tgc %>%
+  select(Genotype, Temperature, Ci) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = Ci,
+    names_prefix = "Ci_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+
+theme_set(theme_bw())
+p03 <- ggplot(tgc, aes(x= Genotype, y= Ci)) + 
+  geom_jitter(data = df, aes(x = Genotype, y = Ci, colour = factor(Temperature)),
+              position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.85), size = 5, alpha = 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = Ci - sd, ymax= Ci + sd, 
+               group = factor(Temperature)), width= .2, size = 0.9, position = position_dodge(0.85), color= "black") +
+  
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = Ci_22, yend= Ci_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+  geom_point(data = tgc, aes(y = Ci, group = factor(Temperature)),
+           position = pd, size = 5, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme.plot +
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  scale_fill_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x = "", y = "Intercellular CO2 concentration\n(μmol CO2 mol-1)") + 
+  scale_y_continuous(limits = c(200, 655), breaks = seq(200, 655, 150))
+
+p03
+ggsave("./Output/Intercellular CO2 concentration.pdf", p03, width = 7.5, height = 5.2)
+
+```
+
+
+# Transpiration rate
+
+```{r}
+tgc <- summarySE(df, measurevar = "Trmmol", groupvars=c("Genotype", "Temperature"))
+tgc
+
+df$Genotype <- factor(df$Genotype, levels = c("wdl4","phyB-9","double mutant","pif101-4", "wild_type"))
+tgc$Genotype <- factor(tgc$Genotype, levels = c("wdl4","phyB-9","double mutant", "pif101-4","wild_type"))
+
+# Ensure that the temperature sequence is consistent
+df$Temperature <- factor(df$Temperature, levels = c("22", "28"))
+tgc$Temperature <- factor(tgc$Temperature, levels = c("22", "28"))
+
+# Standardize the Dodge width
+pd <- position_dodge(width = 0.85)
+
+# The mean for each genotype at two temperatures
+line_df <- tgc %>%
+  select(Genotype, Temperature, Trmmol) %>%
+  pivot_wider(
+    names_from = Temperature,
+    values_from = Trmmol,
+    names_prefix = "Trmmol_"
+  ) %>%
+  mutate(x = as.numeric(Genotype))
+
+
+theme_set(theme_bw())
+p04 <- ggplot(tgc, aes(x= Genotype, y= Trmmol)) + 
+  geom_jitter(data = df, aes(x = Genotype, y = Trmmol, colour = factor(Temperature)),
+              position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.85), size = 5, alpha = 0.8, shape= 16) +
+  geom_errorbar(data = tgc, aes(x = Genotype, ymin = Trmmol - sd, ymax= Trmmol + sd, 
+                group = factor(Temperature)), width= .2, size = 0.9, position = position_dodge(0.85), color= "black") +
+  geom_segment(data = line_df, aes(x = x - 0.85 / 4, xend = x + 0.85 / 4, y = Trmmol_22, yend = Trmmol_28),
+  inherit.aes = FALSE, linetype = "dashed", linewidth = 1.2, color = "grey60") +
+  
+geom_point(data = tgc, aes(y = Trmmol, group = factor(Temperature)),
+           position = pd, size = 4, shape = 21, color = "black", stroke = 1.3) +
+  theme_bw() +
+  theme.plot +
+  scale_color_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  scale_fill_manual(values = c("22"="#00BFC4", "28"="#F8766D")) +
+  labs(x = "", y = "Transpiration rate\n(mmol H2O m s-1)") + 
+  scale_y_continuous(limits = c(0, 8.5), breaks = seq(0, 8.5, 2))
+
+p04
+ggsave("./Output/Transpiration rate.pdf", p04, width = 7.5, height = 5.2)
+```
+
+

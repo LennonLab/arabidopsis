@@ -1,0 +1,381 @@
+---
+title: "Warming effects on KO abundance"
+author: "Jipeng Luo"
+date: "2026-12-20"
+output: pdf_document
+---
+
+## Analyze warming effects on the KOs in sensitive and tolerant genotypes
+
+```{r}
+library(DESeq2)
+library(GUniFrac)
+library(phyloseq)
+library(dplyr)
+```
+
+# 1. Warming vs Ambient
+
+```{r}
+metadata <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = T, row.names = 1)
+
+# select heat-tolerant genotypes
+meta.r <- subset(metadata, !(Genotype %in% "Unplanted.soil") & Trait == "Tolerant") 
+
+otutab <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = T, row.names = 1) # DESeq2 need taxa(rows) by samples(columns)
+otutab.r <- otutab[, rownames(meta.r)]
+head(otutab.r)
+taxonomy <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = T, row.names = 1)
+# this resemble as.matrix()
+#countData <- as(otutab.r, "matrix") #convert the countData object to a matrix
+countData <- as.data.frame(otutab.r)
+
+library(dplyr)
+countData <- countData %>% mutate(across(where(is.numeric), ~ round(.x, 0)))
+
+head(countData)
+# Build the DESeq2 Object
+# construct the data object from matrix of counts and the metadata table
+dds <- DESeqDataSetFromMatrix(countData = countData,
+                              colData = meta.r,
+                              design = ~ Temperature)
+# filter the data
+dds <- dds[rowSums(counts(dds)) > 1,]
+dds
+dds <- estimateSizeFactors(dds) # Normalize the Count Data
+sizeFactors(dds)
+
+# Estimate the Dispersion
+dds <- estimateDispersions(dds)
+
+dds <- DESeq(dds)
+res <- results(dds)
+res <- results(dds, contrast = c("Temperature", "Warming", "Ambient"))
+
+resOrdered <- res[order(res$padj), ]
+summary(res)
+summary(res$padj < 0.05, na.rm = TRUE)
+diff_gene <- subset(res, padj < 0.05 & abs(log2FoldChange) > 0)
+dim(diff_gene)
+table(res$padj < 0.05 & res$log2FoldChange > 0)
+
+write.csv(as.data.frame(diff_gene), file="./Output/Warming vs Ambient_Tolerant_sig_KOs.csv")
+write.csv(as.data.frame(res), file= "./Output/Warming vs Ambient_Tolerant_all_KOs.csv")
+
+
+
+
+metadata <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = T, row.names = 1)
+
+# select heat-sensitive genotypes
+meta.r <- subset(metadata, !(Genotype %in% "Unplanted.soil") & Trait == "Sensitive") 
+
+otutab <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = T, row.names = 1) # DESeq2 need taxa(rows) by samples(columns)
+otutab.r <- otutab[, rownames(meta.r)]
+head(otutab.r)
+taxonomy <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = T, row.names = 1)
+# this resemble as.matrix()
+#countData <- as(otutab.r, "matrix") #convert the countData object to a matrix
+countData <- as.data.frame(otutab.r)
+
+countData <- countData %>% mutate(across(where(is.numeric), ~ round(.x, 0)))
+head(countData)
+
+# Build the DESeq2 Object
+# construct the data object from matrix of counts and the metadata table
+dds <- DESeqDataSetFromMatrix(countData = countData,
+                              colData = meta.r,
+                              design = ~ Temperature)
+# filter the data
+dds <- dds[rowSums(counts(dds)) > 1,]
+dds
+dds <- estimateSizeFactors(dds) # Normalize the Count Data
+sizeFactors(dds)
+
+# Estimate the Dispersion
+dds <- estimateDispersions(dds)
+
+dds <- DESeq(dds)
+res <- results(dds)
+res <- results(dds, contrast = c("Temperature", "Warming", "Ambient"))
+
+resOrdered <- res[order(res$padj), ]
+summary(res)
+summary(res$padj < 0.05, na.rm = TRUE)
+diff_gene <- subset(res, padj < 0.05 & abs(log2FoldChange) > 0)
+dim(diff_gene)
+table(res$padj < 0.05 & res$log2FoldChange > 0)
+
+write.csv(as.data.frame(diff_gene), file= "./Output/Warming vs Ambient_Sensitive_sig_KOs.csv")
+write.csv(as.data.frame(res), file= "./Output/Warming vs Ambient_Sensitive_all_KOs.csv")
+
+
+
+#============================ adjusted P < 0.01, more stringent ======================================
+res1 <- res[which(res$padj<0.01 & res$log2FoldChange)>1,]
+sum(res$padj<0.01 & abs(res$log2FoldChange)>1, na.rm = TRUE)
+
+write.csv(as.data.frame(res), file= "./Output/Warming - Ambient_Tolerant.csv")
+write.csv(as.data.frame(res1), file= "./Output/Warming - Ambient_Tolerant_0.01.csv")
+
+
+KO.diff <- as.data.frame(diff_gene)
+taxa01 <- taxonomy[rownames(KO.diff),]
+KO.diff$KO <- rownames(KO.diff)
+
+stress_func <- KO.diff %>% inner_join(taxa01, by = "KO")
+
+write.csv(as.data.frame(stress_func), file="./Output/Warming - Ambient_Tolerant.FUNCTION_0.01.csv")
+```
+
+
+#============================== 2. Tolerant vs Sensitive============================
+
+```{r}
+metadata <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = T, row.names = 1)
+
+# Under ambient conditions
+meta.r <- subset(metadata, !(Genotype %in% "Unplanted.soil") & Temperature == "Ambient") 
+
+otutab <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = T, row.names = 1) # DESeq2 need taxa(rows) by samples(columns)
+otutab.r <- otutab[, rownames(meta.r)]
+head(otutab.r)
+taxonomy <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = T, row.names = 1)
+# this resemble as.matrix()
+#countData <- as(otutab.r, "matrix") #convert the countData object to a matrix
+countData <- as.data.frame(otutab.r)
+
+countData <- countData %>% mutate(across(where(is.numeric), ~ round(.x, 0)))
+head(countData)
+# Build the DESeq2 Object
+# construct the data object from matrix of counts and the metadata table
+dds <- DESeqDataSetFromMatrix(countData = countData,
+                              colData = meta.r,
+                              design = ~ Trait)
+# filter the data
+dds <- dds[rowSums(counts(dds)) > 1,]
+dds
+dds <- estimateSizeFactors(dds) # Normalize the Count Data
+sizeFactors(dds)
+# Estimate the Dispersion
+dds<- estimateDispersions(dds)
+
+dds <- DESeq(dds)
+res <- results(dds)
+res <- results(dds, contrast = c("Trait", "Tolerant", "Sensitive"))
+
+resOrdered <- res[order(res$padj), ]
+summary(res)
+summary(res$padj < 0.05, na.rm = TRUE)
+diff_gene <- subset(res, padj < 0.05 & abs(log2FoldChange) > 0)
+table(res$padj < 0.05 & res$log2FoldChange > 0)
+
+write.csv(as.data.frame(diff_gene), file= "./Output/Tolerant vs Sensitive_Ambient_sig_KOs.csv")
+write.csv(as.data.frame(res), file= "./Output/Tolerant vs Sensitive_Ambient_all_KOs.csv")
+
+
+
+# Under warming conditions
+meta.r <- subset(metadata, !(Genotype %in% "Unplanted.soil") & Temperature == "Warming") 
+
+otutab <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = T, row.names = 1) # DESeq2 need taxa(rows) by samples(columns)
+otutab.r <- otutab[, rownames(meta.r)]
+head(otutab.r)
+taxonomy <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = T, row.names = 1)
+# this resemble as.matrix()
+#countData <- as(otutab.r, "matrix") #convert the countData object to a matrix
+countData <- as.data.frame(otutab.r)
+
+countData <- countData %>% mutate(across(where(is.numeric), ~ round(.x, 0)))
+head(countData)
+# Build the DESeq2 Object
+# construct the data object from matrix of counts and the metadata table
+dds <- DESeqDataSetFromMatrix(countData = countData,
+                              colData = meta.r,
+                              design = ~ Trait)
+# filter the data
+dds <- dds[rowSums(counts(dds)) > 1,]
+dds
+dds <- estimateSizeFactors(dds) # Normalize the Count Data
+sizeFactors(dds)
+# Estimate the Dispersion
+dds<- estimateDispersions(dds)
+
+dds <- DESeq(dds)
+res <- results(dds)
+res <- results(dds, contrast = c("Trait", "Tolerant", "Sensitive"))
+
+resOrdered <- res[order(res$padj), ]
+summary(res)
+summary(res$padj < 0.05, na.rm = TRUE)
+diff_gene <- subset(res, padj < 0.05 & abs(log2FoldChange) > 0)
+table(res$padj < 0.05 & res$log2FoldChange > 0)
+
+write.csv(as.data.frame(diff_gene), file= "./Output/Tolerant vs Sensitive_Warming_sig_KOs.csv")
+write.csv(as.data.frame(res), file= "./Output/Tolerant vs Sensitive_Warming_all_KOs.csv")
+```
+
+
+#=========================== 3. Trait × Warming interaction =============================
+
+```{r}
+# 1. Read metadata and define experimental factors
+metadata <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = TRUE, row.names = 1)
+
+# Retain both thermal tolerance Traits
+# Exclude unplanted and original soils
+meta.r <- subset(
+  metadata,
+  !(Genotype %in% c("Unplanted.soil", "original.soil")) &
+    Trait %in% c("Sensitive", "Tolerant") &
+    Temperature %in% c("Ambient", "Warming")
+)
+
+# Define factors and reference levels
+meta.r$Trait <- factor(meta.r$Trait, levels = c("Sensitive", "Tolerant"))
+meta.r$Temperature <- factor(meta.r$Temperature, levels = c("Ambient", "Warming"))
+
+meta.r$Genotype <- factor(meta.r$Genotype)
+meta.r <- droplevels(meta.r)
+
+# Check experimental design
+table(meta.r$Trait, meta.r$Temperature)
+
+# Check genotype distribution within Traits
+table(meta.r$Trait, meta.r$Genotype)
+
+
+# 2. Read KO abundance
+otutab <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = TRUE, row.names = 1, check.names = FALSE)
+
+otutab <- otutab %>% mutate(across(where(is.numeric), ~ round(.x, 0)))
+
+# Check sample availability
+stopifnot(all(rownames(meta.r) %in% colnames(otutab)))
+
+# Match sample order
+otutab.r <- otutab[, rownames(meta.r), drop = FALSE]
+
+# Construct count matrix
+countData <- as.matrix(otutab.r)
+
+# Check count data and sample order
+stopifnot(
+  identical(colnames(countData), rownames(meta.r)),
+  is.numeric(countData),
+  all(is.finite(countData)),
+  all(countData >= 0),
+  all(countData == round(countData))
+)
+
+# Read KO annotation
+taxonomy <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = TRUE, row.names = 1)
+
+
+# 3. Check factorial design
+stopifnot(
+  nlevels(meta.r$Trait) == 2,
+  nlevels(meta.r$Temperature) == 2,
+  all(table(meta.r$Trait, meta.r$Temperature) > 0)
+)
+
+# Check model rank
+X <- model.matrix(~ Trait * Temperature, data = meta.r)
+stopifnot(qr(X)$rank == ncol(X), nrow(X) > ncol(X))
+
+
+# 4. Construct DESeq2 object
+
+# Full model: Trait + Temperature + interaction
+dds <- DESeqDataSetFromMatrix(
+  countData = countData,
+  colData = meta.r,
+  design = ~ Trait * Temperature
+)
+
+
+# 5. Filter low-abundance KOs
+dds <- dds[rowSums(counts(dds)) > 1, ]
+dds
+
+
+# 6. Likelihood ratio test (LRT)
+
+# Full model:    ~ Trait * Temperature
+# Reduced model: ~ Trait + Temperature
+
+dds <- DESeq(dds, test = "LRT", reduced = ~ Trait + Temperature)
+
+
+# 7. Extract Trait × Temperature interaction results
+
+resultsNames(dds)
+
+res <- results(dds, name = "TraitTolerant.TemperatureWarming", alpha = 0.05)
+resOrdered <- res[order(res$padj), ]
+summary(res)
+
+
+# 8. Identify significant interaction KOs
+
+# FDR < 0.05
+diff_gene <- subset(resOrdered, !is.na(padj) & padj < 0.05)
+dim(diff_gene)
+
+sum(res$padj < 0.05, na.rm = TRUE)
+
+# FDR < 0.01 
+diff_gene_001 <- subset(resOrdered, !is.na(padj) & padj < 0.01)
+dim(diff_gene_001)
+
+
+# 9. Identify direction of interaction effects
+
+diff_gene_positive <- subset(diff_gene, log2FoldChange > 0)
+diff_gene_negative <- subset(diff_gene, log2FoldChange < 0)
+
+dim(diff_gene_positive)
+dim(diff_gene_negative)
+
+
+# 8. Export results
+write.csv(as.data.frame(resOrdered), file = "./Output/Genotype x Warming_interaction_all_KOs.csv")
+write.csv(as.data.frame(diff_gene), file = "./Output/Genotype x Warming_interaction_sig_KOs_0.05.csv")
+write.csv(as.data.frame(diff_gene_001), file = "./Output/Genotype x Warming_interaction_sig_KOs_0.01.csv")
+
+
+# 9. Add KO functional annotation
+
+KO.diff <- as.data.frame(resOrdered)
+KO.diff$KO <- rownames(KO.diff)
+taxonomy$KO <- rownames(taxonomy)
+
+stress_func <- KO.diff %>%
+  left_join(taxonomy, by = "KO") %>%
+  relocate(KO)
+
+write.csv(stress_func, file = "./Output/Genotype x Warming_interaction_FUNCTION_all.csv")
+
+
+KO.diff <- as.data.frame(diff_gene)
+KO.diff$KO <- rownames(KO.diff)
+taxonomy$KO <- rownames(taxonomy)
+
+stress_func <- KO.diff %>%
+  left_join(taxonomy, by = "KO") %>%
+  relocate(KO)
+
+write.csv(stress_func, file = "./Output/Genotype x Warming_interaction_FUNCTION_0.05.csv")
+
+# Padj < 0.01
+KO.diff <- as.data.frame(diff_gene_001)
+KO.diff$KO <- rownames(KO.diff)
+taxonomy$KO <- rownames(taxonomy)
+
+stress_func <- KO.diff %>%
+  left_join(taxonomy, by = "KO") %>%
+  relocate(KO)
+
+write.csv(stress_func, file = "./Output/Genotype x Warming_interaction_FUNCTION_0.01.csv")
+```
+

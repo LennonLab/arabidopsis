@@ -1,0 +1,109 @@
+---
+title: "Volcano plot of differentially abundant genes"
+author: "Jipeng Luo"
+date: "2026-12-20"
+output: pdf_document
+---
+
+## Volcano plot of differentially abundant genes in tolerant and sensitive genotypes
+
+# Load packages
+
+```{r}
+library(ggplot2)
+library(ggrepel)
+```
+
+# Volcano plots
+
+```{r}
+Dat1 <- read.csv("./Output/Warming vs Ambient_Tolerant_all_KOs.csv", header = T, row.names = 1)
+Dat <- na.omit(Dat1)
+colors <- c("Ambient"="#00bfc4", "Warming"="#F8766D")
+range(Dat$log2FoldChange)
+
+# Tolerant genotypes
+# define KO groups based on padj and log2FC
+Dat$threshold = factor(ifelse(Dat$padj < 0.05 & abs(Dat$log2FoldChange) > 1,
+        ifelse(Dat$log2FoldChange> 0 ,'Up','Down'),'NoSignifi'),levels=c('Up','Down','NoSignifi'))
+
+range(Dat$log2FoldChange)
+p1 <- ggplot(Dat, aes(x= log2FoldChange, y= -log10(padj), color= threshold)) +
+  geom_vline(xintercept=c(-1, 1), lty= 2, col= "gray70", lwd= 0.8) +  # |FoldChange|>2
+  geom_hline(yintercept = -log10(0.05), lty= 2, col="gray70", lwd= 0.8) + #ylim(0, 22)  padj<0.05
+  geom_point(size= 1, alpha= 0.9) +
+  scale_color_manual(values=c("#F8766D","#00bfc4","gray80")) +
+  #geom_text(label = rownames(Dat), hjust = 0.3, nudge_x = 0.05, size= 2.5) +
+  geom_text_repel(data = Dat[Dat$padj<0.05 & abs(Dat$log2FoldChange)>1,],
+                  aes(label = NA), # label = ASV
+                  size = 3,
+                  segment.color = "black", show.legend = FALSE
+  ) + 
+  theme_bw() +
+  theme(legend.title = element_blank(),
+        axis.text = element_text(size = 16, colour = "black"),
+        axis.title = element_text(size = 16),
+        legend.text = element_text(size = 16),
+        legend.position = "Topright",
+        panel.grid = element_blank(),
+        plot.title = element_text(hjust = 0.5)
+  ) + 
+  ylab('-log10 (adjusted P value)') +
+  xlab('log2 (Fold Change)') +
+  #scale_x_continuous(limits= c(-3, 3), breaks= seq(-3, 3, 1)) +
+  labs(title ="Warming vs. Ambient") + 
+  scale_x_continuous(limits = c(-4.5, 7), breaks = seq(-4.5, 7, 1)) 
+    
+p1
+# If you get an error when running RStudioGD(), enter the following code:  dir.create(tempdir())
+ggsave("./Output/Volcano.plot_All.KOs_Tolerant.genotypes.pdf", p1, height = 8, width = 8)
+
+
+
+# Sensitive genotypes
+Dat1 <- read.csv("./Output/Warming vs Ambient_Sensitive_all_KOs.csv", header = T, row.names = 1)
+Dat <- na.omit(Dat1)
+colors <- c("Ambient"="#00bfc4", "Warming"="#F8766D")
+range(Dat$log2FoldChange)
+
+Dat$threshold = factor(ifelse(Dat$padj < 0.05 & abs(Dat$log2FoldChange) > 1,
+                              ifelse(Dat$log2FoldChange> 0 ,'Up','Down'),'NoSignifi'),levels=c('Up','Down','NoSignifi'))
+
+p2 <- ggplot(Dat, aes(x= log2FoldChange, y= -log10(padj), color= threshold)) +
+  geom_vline(xintercept=c(-1, 1), lty= 2, col= "gray70", lwd= 0.8) +
+  geom_hline(yintercept = -log10(0.05), lty= 2, col="gray70", lwd= 0.8) + 
+  geom_point(size= 1.1, alpha= 0.9) +
+  scale_color_manual(values=c("#F8766D","#00bfc4","gray80")) +
+  #geom_text(label = rownames(Dat), hjust = 0.3, nudge_x = 0.05, size= 2) +
+  geom_text_repel(data = Dat[Dat$padj<0.05 & abs(Dat$log2FoldChange)>1,],
+                  aes(label = NA), # label = ASV
+                  size = 3,
+                  segment.color = "black", show.legend = FALSE
+  ) + 
+  theme_bw() + 
+  theme(legend.title = element_blank(),
+        axis.text = element_text(size = 16, colour = "black"),
+        axis.title = element_text(size = 16),
+        legend.text = element_text(size = 16),
+        legend.position = "Topright",
+        panel.grid = element_blank(),
+        plot.title = element_text(hjust = 0.5)
+  ) + 
+  ylab('-log10 (adjusted P value)') +
+  xlab('log2 (Fold Change)') +
+  #scale_x_continuous(limits= c(-3, 3), breaks= seq(-3, 3, 1)) +
+  labs(title ="Warming vs. Ambient") + scale_x_continuous(limits = c(-8,6), breaks = seq(-8,6,2)) 
+
+p2
+ggsave("./Output/Volcano.plot_All.KOs_Sensitive.genotypes.pdf", p2, height = 5.5, width = 5.7)
+
+
+# Merge two volcano plots
+library(ggpubr)
+p13 <- ggarrange(p1, p2, labels = c("a","b"), nrow= 1, ncol = 2, align = "hv")
+
+p13
+ggsave("./Output/Volcano.plot_All.KOs.pdf", p13, width = 11, height = 6.9)
+```
+
+

@@ -1,0 +1,421 @@
+---
+title: "Microbial inocula effects on plant physiolgoy"
+author: "Jipeng Luo"
+date: "2026-12-22"
+output: pdf_document
+---
+
+## Analyze the microbial inoculation effect on plant phenology, physiology, and growth responses
+
+```{r}
+library(ggplot2)
+library(phyr)
+library(ggtree)
+library(dplyr)
+library(ape)
+library(phangorn)
+library(tidyverse)
+library(ggpubr)
+library(rstatix)
+```
+
+
+```{r}
+df <- read.csv("../../data/5.MicroInoculation/Plant data_tree.csv", header = T, row.names = 1)
+
+colnames(df)
+
+# Check the Thermosensitivity ~ Plant physiology relationships with linear model
+summary(lm(Plant.height ~ Thermal_sensitivity, data = df))  # R2 = 0.00, P = 0.781
+summary(lm(Flower.number ~ Thermal_sensitivity, data = df))  # R2 = 0.09, P = 0.011
+summary(lm(Days.to.flower ~ Thermal_sensitivity, data = df)) # R2 = 0.08, P = 0.016
+summary(lm(Days.to.flower ~ Thermal_sensitivity + I(Thermal_sensitivity^2), data = df)) # R2 = 0.148, P = 0.001
+summary(lm(Survival.rate ~ Thermal_sensitivity, data = df))  # R2 = 0.12, P = 0.0031
+summary(lm(Survival.rate ~ Thermal_sensitivity + I(Thermal_sensitivity^2), data = df))  # R2 = 0.12, P = 0.008
+```
+
+
+# The process of General Linear Model analysis
+# 1. First, run a standard binomial GLM.
+# 2. Check for excessive discretization.
+# 3. Compute phylogenetic signals for thermal sensitivity (e.g., Blomberg’s K or Pagel’s lambda).
+# 4. If there is a clear phylogenetic signal, run a phylogenetic binomial GLMM.
+
+```{r}
+# 1). Model plant survival rate with Generalized Linear Model
+fit1 <- glm(cbind(Alive, Total-Alive) ~ Thermal_sensitivity, family = quasibinomial, data = df)
+summary(fit1)  # t = 2.8, P = 0.007
+
+fit2 <- glm(cbind(Alive, Total-Alive) ~ Thermal_sensitivity, family = binomial, data = df)
+summary(fit2)  # t = 4.0, P = 5.21e-05
+
+# check over-dispersion to see while model should be better
+dispersion <- sum(residuals(fit1, type="pearson")^2) / fit1$df.residual
+dispersion   # value = 2.08
+# dispersion < 1.5 → binomial;  dispersion > 2 → quasibinomial;   1.5-2 → either is fine
+
+```
+
+
+# Phylogenetic Generalized Linear Mixed Model (PGLMM), which account for phylogenetic non-independence
+
+```{r}
+dat <- read.csv("../../data/5.MicroInoculation/Plant data_tree.csv", row.names = 1, header = T)
+head(dat)
+dat$Strain <- rownames(dat)
+dim(dat)
+
+tree <- read.tree("../../data/5.MicroInoculation/16S_NJ_tree.nwk")
+plot(tree)
+
+# check tip name
+tree$tip.label
+
+# It must match the strain name in the data
+rownames(dat)
+tree$tip.label
+identical(rownames(dat), tree$tip.label)
+missing_in_tree <- setdiff(rownames(dat), tree$tip.label)
+missing_in_data <- setdiff(tree$tip.label, rownames(dat))
+all(sort(rownames(dat)) == sort(tree$tip.label))
+common <- intersect(rownames(dat), tree$tip.label)
+length(common)
+
+# 3 Alignment Trees and Data
+common <- intersect(tree$tip.label, rownames(dat))
+length(common)
+
+# keep the shared part
+tree2 <- drop.tip(tree,  setdiff(tree$tip.label, common))
+dat2 <- dat[common,]
+
+# rooted tree
+library(phangorn)
+tree2 <- multi2di(tree2)   # resolve polytomy
+tree2 <- midpoint(tree2)   # rooted
+
+# check：
+all(tree2$tip.label == rownames(dat2))
+# if FALSE run:
+dat2 <- dat2[tree2$tip.label,]
+
+
+
+# Ensure that `dat2` contains a `Strain` column and that its order aligns with the `tree2` tip.
+dat2 <- dat2[tree2$tip.label, ]
+dat2$Strain <- rownames(dat2)
+
+p_tree <- ggtree(tree2, layout = "circular") %<+% dat2 +
+  geom_tiplab(size = 2, offset = 0.02) +
+  geom_tippoint(aes(size = abs(Thermal_sensitivity), color = Thermal_sensitivity), alpha = 0.8) +
+  scale_size_continuous(name = "|Thermal sensitivity|", range = c(1.5, 6)) +
+  scale_color_gradient2(name = "Thermal sensitivity",
+    low = "#2166AC", mid = "grey85", high = "#B2182B", midpoint = 0) +
+  theme(legend.position = "right")
+
+p_tree
+
+
+
+geom_tippoint(aes(size = Thermal_sensitivity, color = Thermal_sensitivity), alpha = 0.8)
+
+p_tree <- ggtree(tree2) %<+% dat2 +
+  geom_tiplab(aes(label = ""), size = 3) +
+  geom_tippoint(aes(size = abs(Thermal_sensitivity), color = Thermal_sensitivity), alpha = 0.8) +
+  scale_size_continuous(range = c(1.5, 6)) +
+  scale_color_gradient2(low = "#2166AC", mid = "grey85", high = "#B2182B",  midpoint = 0) +
+  theme_tree2()
+
+p_tree
+#ggsave("./Output/Distribution of thermal sensitivity on phygenetic tree.pdf", p_tree, width = 7.5, height = 8.5)
+```
+
+
+# Phylogenetic Generalized Linear Mixed Model (PGLMM)
+# # Does bacterial thermal sensitivity predict plant survival, while accounting for phylogenetic relatedness among bacteria?
+
+```{r}
+# Model 1: Survival rate (binomial PGLMM)
+fit_surv <- pglmm(
+  cbind(Alive, Total - Alive) ~ Thermal_sensitivity + (1|Strain),
+  family = "binomial",
+  cov_ranef = list(Strain = tree2),
+  data = dat2)
+
+summary(fit_surv) # Thermal.sensitivity: Regression coefficient (β) = 28.1, Wald z statistic = 2.93,  P = 0.003**
+# Phylogenetic random-effect variance,	0.5610;  Observation-level variance,	0.5205
+
+
+# Model 2：Days.to.flower（Gaussian PGLMM）
+fit_flower <- pglmm(
+  Days.to.flower ~ Thermal_sensitivity + (1|Strain),
+  family = "gaussian",
+  cov_ranef = list(Strain = tree2),
+  data = dat2)
+
+summary(fit_flower)   # β = 26.7, Zscore = 2.49, P = 0.0129*
+# (1|Strain) = random effect
+# cov_ranef = list(Strain = tree2) = phylogenetic covariance matrix; Incorporating phylogenetic structure into the model
+
+
+# Model 3：Flower number
+fit_flower.no <- pglmm(
+  Flower.number ~ Thermal_sensitivity + (1|Strain),
+  family = "gaussian",
+  cov_ranef = list(Strain = tree2),
+  data = dat2)
+
+summary(fit_flower.no) # β = 102.02, Zscore = 2.63, P = 0.008**
+
+
+# Model 4：Fruit number
+fit_fruit <- pglmm(
+  Fruit.number ~ Thermal_sensitivity + (1|Strain),
+  family = "gaussian",
+  cov_ranef = list(Strain = tree2),
+  data = dat2)
+
+summary(fit_fruit) # β = 99.0, Zscore = 2.03, P = 0.043*
+
+
+# Model 5：Plant height
+fit_height <- pglmm(
+  Plant.height ~ Thermal_sensitivity + (1|Strain),
+  family = "gaussian",
+  cov_ranef = list(Strain = tree2),
+  data = dat2)
+
+summary(fit_height) # β = -1.82, Zscore = -0.28, P = 0.780
+
+```
+
+
+# Plot the relationships between strain's thermosensitity and plant growth
+
+```{r}
+# Plot survival rate
+range(dat2$Thermal_sensitivity)
+
+p.surv <- ggplot(dat2, aes(Thermal_sensitivity, Survival.rate)) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "#20666D", 
+              fill = "#80B8BC", linewidth = 1.5, alpha = 0.25, se = TRUE) +
+  # geom point plot
+  geom_point(shape = 21, size = 5, fill = "#438F96", color = "#27636A", stroke = 0.4, alpha = 0.65) +
+  scale_x_continuous(breaks = seq(-0.08, 0.035, 0.02)) +
+  coord_cartesian(xlim = c(-0.08, 0.035)) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_rect(colour = "black", linewidth = 0.8),
+    axis.title = element_text(size = 19, colour = "black"),
+    axis.text = element_text(size = 17, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.6),
+    axis.ticks.length = unit(0.15, "cm"),
+    plot.margin = margin(10, 15, 10, 10) ) +
+  labs(x = "Thermal sensitivity", y = "Survival rate (%)") +
+  annotate("text", x= -0.075, y= 0.9, label= "beta == 28.1*','~~italic(P) == 0.003", parse = TRUE, hjust=0, size=5.5)
+
+p.surv
+ggsave("./Output/Fig. 5b_Suvival rate ~ Thermal sensitivity.pdf", p.surv, width = 7, height = 5.5)
+
+
+
+# Days to flower
+p.flower <- ggplot(df, aes(Thermal_sensitivity, Days.to.flower)) +
+  geom_smooth(method="lm", formula = y~poly(x,1), color = "#20666D",
+              fill = "#80B8BC", linewidth = 1.5, alpha = 0.25, se = TRUE) +
+  # geom point plot
+  geom_point(shape = 21, size = 5, fill = "#438F96", color = "#27636A", stroke = 0.4, alpha = 0.65) +
+  scale_x_continuous(breaks = seq(-0.08, 0.035, 0.02)) +
+  coord_cartesian(xlim = c(-0.08, 0.035)) +
+  #geom_text(aes(label = ID), color= "red", vjust = -0.5) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_rect(colour = "black", linewidth = 0.8),
+    axis.title = element_text(size = 19, colour = "black"),
+    axis.text = element_text(size = 17, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.6),
+    axis.ticks.length = unit(0.15, "cm"),
+    plot.margin = margin(10, 15, 10, 10) ) +
+  labs(x= "Thermal sensitivity", y= "First day to flower") +
+  annotate("text", x= -0.075, y= 19, label= "beta == 26.7*','~~italic(P) == 0.013", parse = TRUE, hjust=0, size=5.5)
+
+p.flower
+ggsave("./Output/Fig. 5b_First day to flower ~ Thermal sensitivity.pdf", p.flower, width = 7, height = 5.5)
+
+
+
+# Plant.height
+p.height <- ggplot(df, aes(Thermal_sensitivity, Plant.height)) +
+  geom_smooth(method="lm", formula = y~poly(x,1), color = "#20666D",
+              fill = "#80B8BC", linewidth = 1.5, alpha = 0.25, se = TRUE) +
+  geom_point(shape = 21, size = 5, fill = "#438F96", color = "#27636A", stroke = 0.4, alpha = 0.65) +
+  scale_x_continuous(breaks = seq(-0.08, 0.035, 0.02)) +
+  coord_cartesian(xlim = c(-0.08, 0.035)) +
+  theme_bw() +
+  theme(panel.grid = element_blank(),
+        panel.border = element_rect(colour = "black", linewidth = 0.8),
+        axis.title = element_text(size = 19, colour = "black"),
+        axis.text = element_text(size = 17, colour = "black"),
+        axis.ticks = element_line(linewidth = 0.6),
+        axis.ticks.length = unit(0.15, "cm"),
+        plot.margin = margin(10, 15, 10, 10) ) +
+  labs(x= "Thermal sensitivity", y= "Plant height (cm)") +
+  annotate("text", x= -0.075, y= 6, label= "beta == -1.8*','~~italic(P) == 0.780", parse = TRUE, hjust=0, size=5.5)
+
+  
+p.height
+ggsave("./Output/Fig. 5b_Plant height ~ Thermal sensitivity.pdf", p.height, width = 7, height = 5.5)
+
+
+# Flower.number
+p.flower.no <- ggplot(df, aes(Thermal_sensitivity, Flower.number)) +
+  geom_smooth(method="lm", formula = y~poly(x,1), color = "#20666D",
+              fill = "#80B8BC", linewidth = 1.5, alpha = 0.25, se = TRUE) +
+  geom_point(shape = 21, size = 5, fill = "#438F96", color = "#27636A", stroke = 0.4, alpha = 0.65) +
+  scale_x_continuous(breaks = seq(-0.08, 0.035, 0.02)) +
+  coord_cartesian(xlim = c(-0.08, 0.035)) +
+  theme_bw() +
+  theme(panel.grid = element_blank(),
+        panel.border = element_rect(colour = "black", linewidth = 0.8),
+        axis.title = element_text(size = 19, colour = "black"),
+        axis.text = element_text(size = 17, colour = "black"),
+        axis.ticks = element_line(linewidth = 0.6),
+        axis.ticks.length = unit(0.15, "cm"),
+        plot.margin = margin(10, 15, 10, 10)) +
+  labs(x= "Thermal sensitivity", y= "Flower number") +
+  annotate("text", x= -0.075, y= 30, label= "beta == 102.0*','~~italic(P) == 0.008", parse = TRUE, hjust=0, size=5.5)
+  
+  
+p.flower.no
+ggsave("./Output/Fig. 5b_Flower number ~ Thermal sensitivity.pdf", p.flower.no, width = 7, height = 5.5)
+
+
+# Fruit.number
+p.fruit.no <- ggplot(df, aes(Thermal_sensitivity, Fruit.number)) +
+  geom_smooth(method="lm", formula = y~poly(x,1), color = "#20666D",
+              fill = "#80B8BC", linewidth = 1.5, alpha = 0.25, se = TRUE) +
+  geom_point(shape = 21, size = 5, fill = "#438F96", color = "#27636A", stroke = 0.4, alpha = 0.65) +
+  scale_x_continuous(breaks = seq(-0.08, 0.035, 0.02)) +
+  coord_cartesian(xlim = c(-0.08, 0.035)) +
+  theme_bw() +
+  theme(panel.grid = element_blank(),
+        panel.border = element_rect(colour = "black", linewidth = 0.8),
+        axis.title = element_text(size = 19, colour = "black"),
+        axis.text = element_text(size = 17, colour = "black"),
+        axis.ticks = element_line(linewidth = 0.6),
+        axis.ticks.length = unit(0.15, "cm"),
+        plot.margin = margin(10, 15, 10, 10)) +
+  labs(x= "Thermal sensitivity", y= "Fruit number") +
+  annotate("text", x= -0.075, y= 40, label= "beta == 99.0*','~~italic(P) == 0.043", parse = TRUE, hjust=0, size=5.5)
+
+p.fruit.no
+ggsave("./Output/Fig. 5b_Fruit number ~ Thermal sensitivity.pdf", p.fruit.no, width = 7, height = 5.5)
+
+```
+
+
+# Comparison of cool-adapted and warm-adapted bacterial strains on plants
+
+```{r}
+# 1. Import data
+df <- read.csv("../../data/5.MicroInoculation/Plant data_tree.csv", row.names = 1, check.names = FALSE)
+
+# 2. Organize variables
+df <- df %>%
+  mutate(
+    Thermal.history = factor(Thermal.history),
+    Survival.rate = as.numeric(Survival.rate)
+  )
+
+
+df$Thermal.history <- factor(df$Thermal.history, levels = c("Cool adapted", "Warm adapted"))
+
+# 3. Plant traits to be analyzed
+traits <- c(
+  "Days.to.flower",
+  "Plant.height",
+  "Survival.rate",
+  "Flower.number",
+  "Fruit.number"
+)
+
+# If we need to change the name, then run following,
+df <- df %>%
+  rename(Flower.number = `Flower.number`,
+         Fruit.number = `Fruit.number`)
+
+# 4. Calculate the mean and standard error by thermal.history
+trait_summary <- df %>%
+  pivot_longer(
+    cols = all_of(traits),
+    names_to = "Trait",
+    values_to = "Value"
+  ) %>%
+  group_by(Thermal.history, Trait) %>%
+  summarise(
+    n = n(),
+    mean = mean(Value, na.rm = TRUE),
+    sd = sd(Value, na.rm = TRUE),
+    se = sd / sqrt(n),
+    .groups = "drop"
+  )
+
+trait_summary
+
+
+
+# Two-group comparisons of plant growth resposense betwee cool- and warm-adapated microbes
+stat_test <- df %>%
+  pivot_longer(
+    cols = all_of(traits),
+    names_to = "Trait",
+    values_to = "Value"
+  ) %>%
+  group_by(Trait) %>%
+  t_test(Value ~ Thermal.history) %>%
+  adjust_pvalue(method = "BH") %>%
+  add_significance("p.adj")
+
+stat_test
+
+# If more than two groups
+# stat_test <- df %>%
+#   pivot_longer(
+#     cols = all_of(traits),
+#     names_to = "Trait",
+#     values_to = "Value") %>%
+#   group_by(Trait) %>%
+#   anova_test(Value ~ Thermal.history)
+
+# stat_test
+
+# Boxplot + Point plot
+df_long <- df %>%
+  pivot_longer(
+    cols = all_of(traits),
+    names_to = "Trait",
+    values_to = "Value")
+
+
+p <- ggplot(df_long, aes(x = Thermal.history, y = Value)) +
+  geom_violin(aes(color = Thermal.history), width = 0.55, outlier.shape = NA, size= 1.0, fill = "white") +
+  geom_boxplot(width = 0.10, size= 0.7) +
+  geom_jitter(aes(color = Thermal.history), width = 0.15, size = 2.5, shape = 16, alpha = 0.6) +
+  facet_wrap(~ Trait, scales = "free_y", nrow = 1) +
+  scale_color_manual(values = c("Cool adapted" = "#4DBBD5", "Warm adapted" = "#E64B35")) +
+  theme_classic(base_size = 14) +
+  theme(
+    strip.background = element_blank(),
+    strip.text = element_text(size = 16, face = "bold"),
+    axis.text.x = element_blank(),
+    axis.text.y = element_text(size = 17),
+    legend.position = "right") +
+  labs(x = "Thermal history", y = "Plant performance")
+
+p
+ggsave("./Output/Fig. 5a_Plant performance of cool- and warm-adapted microbes.pdf", p, width = 17, height = 4.3)
+```
+
+

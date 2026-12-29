@@ -1,0 +1,1017 @@
+---
+title: "Interactive effects on gene abundance"
+author: "Jipeng Luo"
+date: "2026-12-20"
+output: pdf_document
+---
+
+
+## Analyze the interactive effects of Trait and warming on gene abundance
+
+# Load package
+```{r}
+library(compositions)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(vegan)
+library(ggplot2)
+library(tidyverse)
+library(broom)
+library(purrr)
+```
+
+
+```{r}
+# 1. Metadata
+#============================================================
+meta01 <- read.csv("../../data/4.Functions/metadata_40_metagenomics.csv", header = TRUE, stringsAsFactors = FALSE)
+
+# only keep planted samples
+meta <- meta01 %>%  filter(Trait %in% c("Sensitive", "Tolerant"))
+
+table(meta$Trait, meta$Temperature)
+table(meta$Genotype, meta$Temperature)
+
+# as factor
+meta$Trait <- factor(meta$Trait, levels = c("Sensitive", "Tolerant"))
+meta$Temperature <- factor(meta$Temperature, levels = c("Ambient", "Warming"))
+meta$Genotype <- factor(meta$Genotype)
+
+# 2. read KO abundance
+# first column = KO
+# last 40 col = samples
+
+KO_raw <- read.csv("../../data/4.Functions/KEGG_KO.annota_TPM.count_sum.csv", header = TRUE, check.names = FALSE)
+colnames(KO_raw)[1] <- "KO"
+head(KO_raw[, 1:5])
+
+
+# 3. Save KO ID separately 
+KO_ID <- KO_raw$KO
+
+# abundance matrix：
+# row = KO
+# column = sample
+KO_mat <- KO_raw %>% select(KO, all_of(meta$SampleID))
+
+# set KO as rownames
+KO_mat <- as.data.frame(KO_mat)
+
+rownames(KO_mat) <- KO_mat$KO
+KO_mat$KO <- NULL
+
+
+identical(colnames(KO_mat),  meta$SampleID)
+
+
+# 4. KO prevalence filtering
+prev <- rowMeans(KO_mat > 0)
+summary(prev)
+
+# Observed in at least 20% of the samples
+KO_filt <- KO_mat[
+  prev >= 0.20,
+  ,
+  drop = FALSE
+]
+
+dim(KO_mat)
+dim(KO_filt)
+
+
+# 5. transform into sample × KO
+# row = sample
+# column = KO/function
+
+KO_sample <- t(KO_filt)
+KO_sample <- as.data.frame(KO_sample)
+
+dim(KO_sample)
+identical(rownames(KO_sample), meta$SampleID)
+
+
+# 6. CLR transformation
+# For each sample, perform CLR across all KO lines.
+
+clr_fun <- function(x, pseudocount = 0.5) {
+  lx <- log(x + pseudocount)
+  lx - mean(lx)
+}
+
+KO_clr <- t(
+  apply(
+    KO_sample,
+    1,
+    clr_fun,
+    pseudocount = 0.5
+  )
+)
+
+KO_clr <- as.data.frame(KO_clr)
+
+# keep sample names
+rownames(KO_clr) <- rownames(KO_sample)
+
+# 7. Aitchison distance
+# CLR后 Euclidean = Aitchison distance
+
+KO_dist <- dist(KO_clr, method = "euclidean")
+# 8. PERMANOVA：
+# Trait
+# Temperature
+# Trait × Temperature
+
+set.seed(123)
+adonis_KO <- adonis2(KO_dist ~ Trait * Temperature, data = meta, permutations = 9999, by = "margin")
+adonis_KO
+
+# 9. PCoA
+pcoa <- cmdscale(KO_dist, eig = TRUE, k = 2)
+
+pcoa_df <- data.frame(
+  SampleID = rownames(pcoa$points),
+  PCoA1 = pcoa$points[, 1],
+  PCoA2 = pcoa$points[, 2]) %>%
+  
+  left_join(meta, by = "SampleID")
+
+
+# variation explained
+eig <- pcoa$eig
+
+PC1_var <- round(eig[1] / sum(eig[eig > 0]) * 100, 1)
+PC2_var <- round(eig[2] / sum(eig[eig > 0]) * 100, 1)
+
+p_KO <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, color = Temperature, shape = Genotype)) +
+  geom_point(size = 4, alpha = 0.8) +
+  stat_ellipse(aes(group = interaction(Genotype, Temperature)), linewidth = 0.4, linetype = 2, level = 0.95) +
+  facet_wrap( ~ Trait, nrow = 1) +
+  labs(x = paste0("PCoA1 (", PC1_var, "%)"),  y = paste0("PCoA2 (", PC2_var, "%)")  ) +
+  theme_bw() +
+  theme(
+    axis.text = element_text(size = 12, colour = "black"),
+    axis.title = element_text(size = 13, colour = "black"),
+    panel.grid = element_blank() )
+
+p_KO
+#ggsave("./Output/PCoA_Function_Trait X Temperature.pdf", p_KO, width = 9, height = 4.5)
+
+
+# But the most important thing to note here is that a single KO may appear in multiple Level 3 categories or pathways, so you must first apply `distinct(KO, Level 2)` before performing the Level 2 aggregation.
+# Otherwise, a KO might be counted multiple times within the same Level 2.
+#============================================================
+# 10. Annotation
+#============================================================
+anno <- read.csv("../../data/4.Functions/KEGG.table.10254_annotation.csv", header = TRUE, row.names = 1, check.names = FALSE,stringsAsFactors = FALSE)
+colnames(anno)
+head(anno)
+
+
+# 11. construct KO abundance long table
+# KO_mat, row = KO
+# column = sample
+
+KO_long <- KO_mat %>%
+  rownames_to_column("KO") %>%
+  pivot_longer(
+    cols = -KO,
+    names_to = "SampleID",
+    values_to = "Abundance"
+  )
+
+head(KO_long)
+
+
+# 12. Level 2 mapping
+# Only one instance of the same KO × Level 2 is retained.
+
+anno_L2 <- anno %>%
+  select(KO, Level2) %>%
+  filter(
+    !is.na(KO),
+    !is.na(Level2),
+    KO != "",
+    Level2 != ""
+  ) %>%
+  distinct(
+    KO,
+    Level2
+  )
+
+
+# Check how many KOs have Level 2 annotations
+length(unique(anno_L2$KO))
+
+# Check the abundance table and annotations to see how many KO entries match
+length(
+  intersect(           
+    unique(KO_long$KO),
+    unique(anno_L2$KO)
+  )
+)
+
+
+# 13. KO → Level 2
+
+KO_L2 <- KO_long %>% inner_join(anno_L2, by = "KO", relationship = "many-to-many") %>%
+  
+  group_by(SampleID, Level2) %>%
+  summarise(
+    Abundance = sum(
+      Abundance,
+      na.rm = TRUE),
+    .groups = "drop")
+
+
+head(KO_L2)
+dim(KO_L2)
+table(KO_L2$SampleID)
+
+
+# transform into KEG Level 2 abundance matrix
+# 14. KEGG Level 2 matrix
+
+L2_mat <- KO_L2 %>%
+  pivot_wider(
+    id_cols = SampleID,
+    names_from = Level2,
+    values_from = Abundance,
+    values_fill = 0) %>%
+  as.data.frame()
+
+rownames(L2_mat) <- L2_mat$SampleID
+L2_mat$SampleID <- NULL
+
+
+# 15. Sort by metadata
+
+L2_mat <- L2_mat[
+  meta$SampleID,
+  ,
+  drop = FALSE
+]
+
+identical(rownames(L2_mat),  meta$SampleID)
+
+
+# 16. CLR transformation at Level 2
+
+L2_clr <- t(
+  apply(
+    L2_mat,
+    1,
+    clr_fun,
+    pseudocount = 0.5
+  )
+)
+
+L2_clr <- as.data.frame(L2_clr)
+rownames(L2_clr) <- rownames(L2_mat)
+
+
+# 17. Level 2 long format
+
+L2_long <- L2_clr %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(
+    cols = -SampleID,
+    names_to = "Function",
+    values_to = "CLR_abundance") %>%
+  
+  left_join(meta, by = "SampleID")
+
+head(L2_long)
+
+
+# Analyze Trait × Temperature for each Level 2
+# The core objectives are:
+# Which Level 2 functions respond to warming?
+# Which respond to the plant heat Trait?
+# Which exhibit a Trait × warming interaction?
+
+# 18. For each Level 2：Trait × Temperature
+
+L2_stats <- L2_long %>%
+  group_by(Function) %>%
+  group_modify(
+    ~ {
+      fit <- lm(
+        CLR_abundance ~ Trait * Temperature,
+        data = .x
+      )
+      
+      broom::tidy(fit)
+    }
+  ) %>%
+  ungroup()
+
+
+head(L2_stats)
+
+
+L2_effects <- L2_stats %>%
+  filter(
+    term %in% c(
+      "TraitTolerant",
+      "TemperatureWarming",
+      "TraitTolerant:TemperatureWarming"
+    )
+  ) %>%
+  group_by(term) %>%
+  mutate(
+    FDR = p.adjust(
+      p.value,
+      method = "BH"
+    )
+  ) %>%
+  ungroup()
+
+L2_effects
+write.csv(L2_effects, file = "./Output/KEGG Level2_differentially abundant pathways.csv")
+```
+
+
+# Effect of individual factors and their interaction on KEGG Level1
+
+```{r}
+# 12. Level 1 mapping
+# Only one instance of the same KO × Level 1 is retained.
+
+anno_L1 <- anno %>%
+  select(KO, Level1) %>%
+  filter(!is.na(KO), !is.na(Level1), KO != "", Level1 != "") %>%
+  distinct(KO,  Level1)
+
+length(unique(anno_L1$KO))
+
+# Check the abundance table and annotations to see how many KO entries match
+length(
+  intersect(          
+    unique(KO_long$KO),
+    unique(anno_L1$KO)
+  )
+)
+
+
+# 13. KO → Level 1
+KO_L1 <- KO_long %>%
+  inner_join(anno_L1, by = "KO", relationship = "many-to-many") %>%
+  group_by(SampleID, Level1) %>%
+  summarise(Abundance = sum(Abundance, na.rm = TRUE), .groups = "drop")
+
+head(KO_L1)
+dim(KO_L1)
+table(KO_L1$SampleID)
+
+
+# Transform into Level 1 abundance matrix
+# 14. Level 1 matrix
+
+L1_mat <- KO_L1 %>%
+  pivot_wider(
+    id_cols = SampleID,
+    names_from = Level1,
+    values_from = Abundance,
+    values_fill = 0 ) %>%
+  as.data.frame()
+
+rownames(L1_mat) <- L1_mat$SampleID
+L1_mat$SampleID <- NULL
+
+
+# 15. sort by metadata
+
+L1_mat <- L1_mat[
+  meta$SampleID,
+  ,
+  drop = FALSE
+]
+
+identical(rownames(L1_mat),  meta$SampleID)
+
+# 16. CLR transformation at Level 1
+
+L1_clr <- t(
+  apply(
+    L1_mat,
+    1,
+    clr_fun,
+    pseudocount = 0.5
+  )
+)
+
+L1_clr <- as.data.frame(L1_clr)
+rownames(L1_clr) <- rownames(L1_mat)
+
+
+# 17. Level 1 long format
+
+L1_long <- L1_clr %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(
+    cols = -SampleID,
+    names_to = "Function",
+    values_to = "CLR_abundance" ) %>%
+  
+  left_join(meta, by = "SampleID")
+
+head(L1_long)
+
+
+# Analyze Trait × Temperature for each Level 1
+# The core objectives are:
+# Which Level 1 functions respond to warming?
+# Which respond to the plant heat Trait?
+# Which exhibit a Trait × warming interaction?
+
+
+# 18.  Level 1：Trait × Temperature
+
+L1_stats <- L1_long %>%
+  group_by(Function) %>%
+  group_modify(
+    ~ {
+      fit <- lm(
+        CLR_abundance ~ Trait * Temperature,
+        data = .x
+      )
+      
+      broom::tidy(fit)
+    }
+  ) %>%
+  ungroup()
+
+
+head(L1_stats)
+
+
+L1_effects <- L1_stats %>%
+  filter(
+    term %in% c(
+      "TraitTolerant",
+      "TemperatureWarming",
+      "TraitTolerant:TemperatureWarming"
+    )
+  ) %>%
+  group_by(term) %>%
+  mutate(
+    FDR = p.adjust(
+      p.value,
+      method = "BH"
+    )
+  ) %>%
+  ungroup()
+
+L1_effects
+write.csv(L1_effects, file = "./Output/KEGG Level1_differentially abundant pathways.csv")
+```
+
+
+# Pie chart of relative abundance of gene at KEGG level1
+
+```{r}
+# 1. No. of KO in level 1
+L1_KO_count <- anno_L1 %>%
+  distinct(KO, Level1) %>%
+  count(Level1,  name = "n_KO") %>%
+  arrange(desc(n_KO))
+
+L1_KO_count
+
+# 2. percentage
+L1_KO_count <- L1_KO_count %>%
+  mutate(Percentage = n_KO / sum(n_KO) * 100)
+
+L1_KO_count
+
+# 3. Top 6 Level 1 consisting of KO + Others
+top5_L1 <- L1_KO_count %>%
+  slice_max(order_by = n_KO, n = 6) %>%
+  pull(Level1)
+
+top5_L1
+
+L1_pie <- L1_KO_count %>%
+  mutate(
+    Level1_plot = if_else(
+      Level1 %in% top5_L1,
+      Level1,
+      "Others")) %>%
+  group_by(Level1_plot) %>%
+  summarise(n_KO = sum(n_KO),
+    .groups = "drop") %>%
+  mutate(Percentage = n_KO / sum(n_KO) * 100) %>%
+  arrange(desc(n_KO))
+
+L1_pie
+
+
+# 4. Pie chart
+
+p1 <- ggplot(L1_pie, aes(x = "", y = n_KO, fill = Level1_plot)) +
+  geom_col(width = 1, color = "white", linewidth = 0.7) +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = paste0(round(Percentage, 1),  "%")),
+            position = position_stack(vjust = 0.5), size = 4) +
+  labs(fill = "KEGG Level 1") +
+  theme_void() +
+  theme(legend.title = element_text(size = 11),
+    legend.text = element_text(size = 10))
+
+p1
+ggsave("./Output/Pie chart_abundance of genes at Level1.pdf", p1, width = 7.5, height = 5.5)
+```
+
+
+# Effect of individual factors and their interaction on KEGG Level3
+
+```{r}
+# 12. Level 3 mapping
+# Only one instance of the same KO × Level 3 is retained.
+
+anno_L3 <- anno %>%
+  select(KO, Level3) %>%
+  filter(
+    !is.na(KO),
+    !is.na(Level3),
+    KO != "",
+    Level3 != ""
+  ) %>%
+  distinct(
+    KO,
+    Level3
+  )
+
+
+# No. of KOs at the Level3
+length(unique(anno_L3$KO))
+
+# Check the abundance table and annotations to see how many KO entries match
+length(
+  intersect(          
+    unique(KO_long$KO),
+    unique(anno_L3$KO)
+  )
+)
+
+# Assign KOs at KEGG Level3
+# 13. KO → Level 3
+
+KO_L3 <- KO_long %>%
+  inner_join(anno_L3, by = "KO", relationship = "many-to-many") %>%
+  group_by(SampleID, Level3) %>%
+  summarise(
+    Abundance = sum(
+      Abundance,
+      na.rm = TRUE),
+    .groups = "drop")
+
+
+head(KO_L3)
+dim(KO_L3)
+table(KO_L3$SampleID)
+
+
+# transform into Level 3 abundance matrix
+# 14. Level 3 matrix
+
+L3_mat <- KO_L3 %>%
+  pivot_wider(
+    id_cols = SampleID,
+    names_from = Level3,
+    values_from = Abundance,
+    values_fill = 0) %>%
+  as.data.frame()
+
+rownames(L3_mat) <- L3_mat$SampleID
+L3_mat$SampleID <- NULL
+
+
+# 15. sort by metadata
+
+L3_mat <- L3_mat[
+  meta$SampleID,
+  ,
+  drop = FALSE
+]
+
+identical(rownames(L3_mat),  meta$SampleID)
+
+
+# 16. CLR transformation at Level 3
+
+L3_clr <- t(apply(L3_mat, 1, clr_fun, pseudocount = 0.5))
+
+L3_clr <- as.data.frame(L3_clr)
+rownames(L3_clr) <- rownames(L3_mat)
+
+
+# 17. Level 3 long format
+
+L3_long <- L3_clr %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(
+    cols = -SampleID,
+    names_to = "Function",
+    values_to = "CLR_abundance"  ) %>%
+  
+  left_join(meta, by = "SampleID")
+
+head(L3_long)
+
+
+
+# 18. each Level 3：Trait × Temperature
+
+L3_stats <- L3_long %>%
+  group_by(Function) %>%
+  group_modify(
+    ~ {
+      fit <- lm(
+        CLR_abundance ~ Trait * Temperature,
+        data = .x
+      )
+      
+      broom::tidy(fit)
+    }
+  ) %>%
+  ungroup()
+
+
+head(L3_stats)
+
+
+L3_effects <- L3_stats %>%
+  filter(
+    term %in% c(
+      "TraitTolerant",
+      "TemperatureWarming",
+      "TraitTolerant:TemperatureWarming"
+    )
+  ) %>%
+  group_by(term) %>%
+  mutate(
+    FDR = p.adjust(
+      p.value,
+      method = "BH"
+    )
+  ) %>%
+  ungroup()
+
+L3_effects
+write.csv(L3_effects, file = "./Output/KEGG Level3_differentially abundant pathways.csv")
+
+```
+
+
+# Effect of individual factors and their interaction on KOs
+
+```{r}
+# 1. KO prevalence filtering
+#  KO_mat: row = KO, column = sample
+
+prev_KO <- rowMeans(KO_mat > 0)
+
+KO_filt <- KO_mat[
+  prev_KO >= 0.20,
+  ,
+  drop = FALSE
+]
+
+dim(KO_filt)
+
+
+# 2. sample × KO
+KO_sample <- as.data.frame(t(KO_filt))
+
+# sort by metadata
+KO_sample <- KO_sample[
+  meta$SampleID,
+  ,
+  drop = FALSE
+]
+
+identical(rownames(KO_sample), meta$SampleID)
+
+
+# 3. CLR transformation
+
+clr_fun <- function(x, pseudocount = 0.5) {
+  lx <- log(x + pseudocount)
+  lx - mean(lx)
+}
+
+KO_clr <- t(
+  apply(
+    KO_sample,
+    1,
+    clr_fun,
+    pseudocount = 0.5
+  )
+)
+
+KO_clr <- as.data.frame(KO_clr)
+
+rownames(KO_clr) <- rownames(KO_sample)
+
+
+# 4. transform into long format, and add to metadata
+
+KO_long_clr <- KO_clr %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(
+    cols = -SampleID,
+    names_to = "KO",
+    values_to = "CLR_abundance"
+  ) %>%
+  left_join(
+    meta,
+    by = "SampleID"
+  )
+
+head(KO_long_clr)
+
+
+# 5. Fit for each KO： Trait × Temperature
+
+KO_stats <- KO_long_clr %>%
+  group_by(KO) %>%
+  group_modify(
+    ~ {
+      fit <- lm(
+        CLR_abundance ~ Trait * Temperature,  # linear contrast
+        data = .x
+      )
+      
+      broom::tidy(fit)
+    }
+  ) %>%
+  ungroup()
+
+head(KO_stats)
+
+# save the output as .RData
+save(KO_stats, file = "./Output/KO_stats.RData")
+# save.image("workspace.RData") # 保存整个工作空间
+
+# read .RData
+load("./Output/KO_stats.RData")
+
+
+# 6. Identify Three Key Effects
+# TraitTolerant:   Tolerant vs Sensitive，under Ambient 
+# TemperatureWarming:   Warming vs Ambient，under Sensitive
+# TraitTolerant:TemperatureWarming: whether warming effect differs between Tolerant and Sensitive
+
+KO_effects <- KO_stats %>%
+  filter(
+    term %in% c(
+      "TraitTolerant",
+      "TemperatureWarming",
+      "TraitTolerant:TemperatureWarming"
+    )
+  ) %>%
+  group_by(term) %>%
+  mutate(
+    FDR = p.adjust(
+      p.value,
+      method = "BH"
+    )
+  ) %>%
+  ungroup()
+
+head(KO_effects)
+
+
+# 7. check significant KO
+KO_sig <- KO_effects %>% 
+  filter(FDR < 0.05) %>%
+  arrange(term, FDR)
+
+KO_sig
+
+# Number of significant KO because of each effect
+KO_sig %>% count(term)
+
+meta$Trait <- factor(meta$Trait, levels = c("Sensitive", "Tolerant"))
+
+meta$Temperature <- factor(meta$Temperature, levels = c("Ambient", "Warming"))
+
+# TraitTolerant, Indicates: The difference between “Tolerant” and ‘Sensitive’ under “Ambient” conditions
+# TemperatureWarming, Indicates: The difference between “Warming” and ‘Ambient’ under the “Sensitive Trait” category.
+# TraitTolerant:TemperatureWarming, Does the “warming effect” differ between ‘Tolerant’ and “Sensitive”?
+
+
+
+# Count the number of KOs with statistically significant differences at Level 1, Level 2, and Level 3, respectively.
+# 8. Significantly KO Add KEGG annotation
+colnames(KO_sig)
+colnames(anno)
+
+# Suppose the “KO” column in both tables is named “KO.”
+#kegg_anno <- kegg_anno[,-6]
+kegg_anno <- anno
+
+KO_sig_anno <- KO_sig %>%
+  left_join(
+    kegg_anno,
+    by = "KO"
+  )
+
+head(KO_sig_anno)
+
+
+# 9. Check the annotation match rate
+KO_sig_anno %>%
+  summarise(
+    n_sig_KO = n_distinct(KO),
+    n_with_L1 = n_distinct(KO[!is.na(Level1) & Level1 != ""]),
+    n_with_L2 = n_distinct(KO[!is.na(Level2) & Level2 != ""]),
+    n_with_L3 = n_distinct(KO[!is.na(Level3) & Level3 != ""])
+  )
+
+
+# Count the number of statistically significant KO results at Level 1,2,3
+# here, the count is broken down by the three statistical effects
+
+# 1.1 Level 1
+KO_sig_L1 <- KO_sig_anno %>%
+  filter(!is.na(Level1), Level1 != "" ) %>%
+  distinct(term, KO, Level1) %>%
+  count(term, Level1, name = "n_KO") %>%
+  arrange(term, desc(n_KO))
+
+KO_sig_L1  # number of differentially abundant KOs at level1
+write.csv(KO_sig_L1, file = "./Output/differential_KO_Level1.csv")
+
+
+# 1.2 Level 2
+
+KO_sig_L2 <- KO_sig_anno %>%
+  filter(!is.na(Level2), Level2 != "") %>%
+  distinct(term,  KO,  Level2) %>%
+  count(term,  Level2,  name = "n_KO") %>%
+  arrange(term,  desc(n_KO))
+
+KO_sig_L2 # number of differentially abundant KOs at level2
+write.csv(KO_sig_L2, file = "./Output/differential_KO_Level2.csv")
+
+
+# 1.3 Level 3
+
+KO_sig_L3 <- KO_sig_anno %>%
+  filter(!is.na(Level3),  Level3 != "") %>%
+  distinct(term,  KO,  Level3) %>%
+  count(term,  Level3,  name = "n_KO") %>%
+  arrange(term,  desc(n_KO))
+
+KO_sig_L3   # number of differentially abundant KOs at level3
+write.csv(KO_sig_L3, file = "./Output/differential_KO_Level3.csv")
+```
+
+
+# How many significant KO effects with Level 1/2/3 annotations are there for each effect?
+
+```{r}
+# KEGG level 1
+total_L1 <- KO_sig_anno %>%
+  filter(
+    !is.na(Level1),
+    Level1 != ""
+  ) %>%
+  group_by(term) %>%
+  summarise(
+    total_sig_KO = n_distinct(KO),
+    .groups = "drop"
+  )
+
+total_L1
+
+KO_sig_proportion_L1 <- KO_sig_L1 %>%
+  left_join(
+    total_L1,
+    by = "term") %>%
+  mutate(Percentage = n_KO / total_sig_KO * 100)
+
+KO_sig_proportion_L1
+
+
+# KEGG level 2
+
+total_L2 <- KO_sig_anno %>%
+  filter(
+    !is.na(Level2),
+    Level2 != ""
+  ) %>%
+  group_by(term) %>%
+  summarise(
+    total_sig_KO = n_distinct(KO),
+    .groups = "drop"
+  )
+
+total_L2
+
+
+KO_sig_proportion_L2 <- KO_sig_L2 %>%
+  left_join(
+    total_L2,
+    by = "term") %>%
+  mutate(Percentage = n_KO / total_sig_KO * 100)
+
+KO_sig_proportion_L2
+
+
+# # KEGG level 3
+total_L3 <- KO_sig_anno %>%
+  filter(
+    !is.na(Level3),
+    Level3 != "") %>%
+  group_by(term) %>%
+  summarise(
+    total_sig_KO = n_distinct(KO),
+    .groups = "drop")
+
+
+KO_sig_proportion_L3 <- KO_sig_L3 %>%
+  left_join(
+    total_L3,
+    by = "term") %>%
+  mutate(Percentage = n_KO / total_sig_KO * 100)
+
+KO_sig_proportion_L3
+
+
+# 4. Count the number of KOs with significant changes, grouped by KO_name
+
+KO_sig_KOname <- KO_sig_anno %>%
+  filter(
+    !is.na(KO_name),
+    KO_name != "" ) %>%
+  distinct(
+    term,
+    KO,
+    KO_name ) %>%
+  count(
+    term,
+    KO_name,
+    name = "n_KO" ) %>%
+  arrange(
+    term,
+    desc(n_KO) )
+
+KO_sig_KOname
+
+
+
+# 5. Going to a Step Further: Be Sure to Keep Increases and Decreases in KO Separate
+# Which ones increased, and which ones decreased? Assuming the “effect size” column in KO_stats is called “estimate,” then:
+
+KO_sig_anno <- KO_sig_anno %>%
+  mutate(
+    Direction = case_when(
+      estimate > 0 ~ "Increased",
+      estimate < 0 ~ "Decreased"
+    )
+  )
+
+KO_sig_anno
+# TemperatureWarming;  estimate > 0  =  higher under Warming
+#  estimate < 0 =  lower under Warming
+# TraitTolerant estimate > 0 =  higher under Tolerant plants
+# estimate < 0 =  lower under Tolerant plants
+
+
+# Level 2：distinguish increase/decrease
+
+KO_sig_L2_direction <- KO_sig_anno %>%
+  filter(!is.na(Level2), Level2 != "",  !is.na(Direction)) %>%
+  distinct(term,  Direction,  KO,  Level2) %>%
+  count(term,  Direction,  Level2,  name = "n_KO" ) %>%
+  arrange(term,  Level2,  Direction )
+
+KO_sig_L2_direction
+
+
+# Level 3：
+KO_sig_L3_direction <- KO_sig_anno %>%
+  filter(!is.na(Level3), Level3 != "",  !is.na(Direction) ) %>%
+  distinct(term,  Direction,  KO, Level3) %>%
+  count(term,  Direction,  Level3,  name = "n_KO" ) %>%
+  arrange(term,  Level3,  Direction)
+
+KO_sig_L3_direction
+
+
+KO_sig_L3_table <- KO_sig_L3_direction %>%
+  pivot_wider(
+    names_from = Direction,
+    values_from = n_KO,
+    values_fill = 0
+  )
+
+KO_sig_L3_table
+
+```
+
+

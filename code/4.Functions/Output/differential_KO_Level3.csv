@@ -1,0 +1,254 @@
+"","term","Level3","n_KO"
+"1","TemperatureWarming","Transporters ",4
+"2","TemperatureWarming","Function unknown",3
+"3","TemperatureWarming","Lipid biosynthesis proteins ",3
+"4","TemperatureWarming","ABC transporters ",2
+"5","TemperatureWarming","Biofilm formation - Vibrio cholerae ",2
+"6","TemperatureWarming","General function prediction only",2
+"7","TemperatureWarming","Transcription factors ",2
+"8","TemperatureWarming","Two-component system ",2
+"9","TemperatureWarming","Antimicrobial resistance genes ",1
+"10","TemperatureWarming","Biofilm formation - Pseudomonas aeruginosa ",1
+"11","TemperatureWarming","Chromosome and associated proteins ",1
+"12","TemperatureWarming","DNA replication ",1
+"13","TemperatureWarming","Enzymes with EC numbers",1
+"14","TemperatureWarming","Exopolysaccharide biosynthesis ",1
+"15","TemperatureWarming","Glyoxylate and dicarboxylate metabolism ",1
+"16","TemperatureWarming","Histidine metabolism ",1
+"17","TemperatureWarming","Polyketide biosynthesis proteins ",1
+"18","TemperatureWarming","Secretion system ",1
+"19","TemperatureWarming","Structural proteins",1
+"20","TemperatureWarming","Tyrosine metabolism ",1
+"21","TemperatureWarming","beta-Lactam resistance ",1
+"22","TraitTolerant:TemperatureWarming","Transporters ",85
+"23","TraitTolerant:TemperatureWarming","Enzymes with EC numbers",81
+"24","TraitTolerant:TemperatureWarming","ABC transporters ",56
+"25","TraitTolerant:TemperatureWarming","Two-component system ",42
+"26","TraitTolerant:TemperatureWarming","Transcription factors ",38
+"27","TraitTolerant:TemperatureWarming","Function unknown",37
+"28","TraitTolerant:TemperatureWarming","Glycolysis / Gluconeogenesis ",36
+"29","TraitTolerant:TemperatureWarming","Peptidases and inhibitors ",32
+"30","TraitTolerant:TemperatureWarming","Ribosome ",28
+"31","TraitTolerant:TemperatureWarming","Glyoxylate and dicarboxylate metabolism ",26
+"32","TraitTolerant:TemperatureWarming","Oxidative phosphorylation ",26
+"33","TraitTolerant:TemperatureWarming","Purine metabolism ",22
+"34","TraitTolerant:TemperatureWarming","Chaperones and folding catalysts ",20
+"35","TraitTolerant:TemperatureWarming","General function prediction only",19
+"36","TraitTolerant:TemperatureWarming","Chromosome and associated proteins ",18
+"37","TraitTolerant:TemperatureWarming","Lipid biosynthesis proteins ",17
+"38","TraitTolerant:TemperatureWarming","Ribosome biogenesis ",17
+"39","TraitTolerant:TemperatureWarming","Butanoate metabolism ",16
+"40","TraitTolerant:TemperatureWarming","Methane metabolism ",16
+"41","TraitTolerant:TemperatureWarming","Secretion system ",16
+"42","TraitTolerant:TemperatureWarming","Citrate cycle (TCA cycle) ",15
+"43","TraitTolerant:TemperatureWarming","Replication and repair",15
+"44","TraitTolerant:TemperatureWarming","Starch and sucrose metabolism ",15
+"45","TraitTolerant:TemperatureWarming","Benzoate degradation ",14
+"46","TraitTolerant:TemperatureWarming","Transfer RNA biogenesis ",14
+"47","TraitTolerant:TemperatureWarming","Nicotinate and nicotinamide metabolism ",13
+"48","TraitTolerant:TemperatureWarming","Pyruvate metabolism ",13
+"49","TraitTolerant:TemperatureWarming","Glycine, serine and threonine metabolism ",12
+"50","TraitTolerant:TemperatureWarming","Structural proteins",12
+"51","TraitTolerant:TemperatureWarming","Sulfur metabolism ",12
+"52","TraitTolerant:TemperatureWarming","Aminoacyl-tRNA biosynthesis ",11
+"53","TraitTolerant:TemperatureWarming","Transcription machinery ",11
+"54","TraitTolerant:TemperatureWarming","Energy metabolism",10
+"55","TraitTolerant:TemperatureWarming","Histidine metabolism ",10
+"56","TraitTolerant:TemperatureWarming","Porphyrin metabolism ",10
+"57","TraitTolerant:TemperatureWarming","Prokaryotic defense system ",10
+"58","TraitTolerant:TemperatureWarming","Translation factors ",10
+"59","TraitTolerant:TemperatureWarming","Type I polyketide structures ",10
+"60","TraitTolerant:TemperatureWarming","Aminobenzoate degradation ",9
+"61","TraitTolerant:TemperatureWarming","Biosynthesis of enediyne antibiotics ",9
+"62","TraitTolerant:TemperatureWarming","Biosynthesis of various nucleotide sugars ",9
+"63","TraitTolerant:TemperatureWarming","DNA replication ",9
+"64","TraitTolerant:TemperatureWarming","Pyrimidine metabolism ",9
+"65","TraitTolerant:TemperatureWarming","Glycerophospholipid metabolism ",8
+"66","TraitTolerant:TemperatureWarming","Peptidoglycan biosynthesis ",8
+"67","TraitTolerant:TemperatureWarming","Propanoate metabolism ",8
+"68","TraitTolerant:TemperatureWarming","Protein processing",8
+"69","TraitTolerant:TemperatureWarming","Quorum sensing ",8
+"70","TraitTolerant:TemperatureWarming","Thiamine metabolism ",8
+"71","TraitTolerant:TemperatureWarming","Amino sugar and nucleotide sugar metabolism ",7
+"72","TraitTolerant:TemperatureWarming","Carotenoid biosynthesis ",7
+"73","TraitTolerant:TemperatureWarming","Cysteine and methionine metabolism ",7
+"74","TraitTolerant:TemperatureWarming","Fructose and mannose metabolism ",7
+"75","TraitTolerant:TemperatureWarming","Lysine degradation ",7
+"76","TraitTolerant:TemperatureWarming","Nitrogen metabolism ",7
+"77","TraitTolerant:TemperatureWarming","Others",7
+"78","TraitTolerant:TemperatureWarming","Pentose phosphate pathway ",7
+"79","TraitTolerant:TemperatureWarming","Terpenoid backbone biosynthesis ",7
+"80","TraitTolerant:TemperatureWarming","Arginine and proline metabolism ",6
+"81","TraitTolerant:TemperatureWarming","Bacterial secretion system ",6
+"82","TraitTolerant:TemperatureWarming","C5-Branched dibasic acid metabolism ",6
+"83","TraitTolerant:TemperatureWarming","Cell cycle - Caulobacter ",6
+"84","TraitTolerant:TemperatureWarming","Cell growth",6
+"85","TraitTolerant:TemperatureWarming","DNA repair and recombination proteins ",6
+"86","TraitTolerant:TemperatureWarming","Exopolysaccharide biosynthesis ",6
+"87","TraitTolerant:TemperatureWarming","Fatty acid biosynthesis ",6
+"88","TraitTolerant:TemperatureWarming","Fatty acid degradation ",6
+"89","TraitTolerant:TemperatureWarming","Glycan metabolism",6
+"90","TraitTolerant:TemperatureWarming","Lipopolysaccharide biosynthesis ",6
+"91","TraitTolerant:TemperatureWarming","Lysine biosynthesis ",6
+"92","TraitTolerant:TemperatureWarming","Phenylalanine metabolism ",6
+"93","TraitTolerant:TemperatureWarming","RNA degradation ",6
+"94","TraitTolerant:TemperatureWarming","Ribosome biogenesis in eukaryotes ",6
+"95","TraitTolerant:TemperatureWarming","Signaling proteins",6
+"96","TraitTolerant:TemperatureWarming","Vitamin B6 metabolism ",6
+"97","TraitTolerant:TemperatureWarming","Alanine, aspartate and glutamate metabolism ",5
+"98","TraitTolerant:TemperatureWarming","Base excision repair ",5
+"99","TraitTolerant:TemperatureWarming","Folate biosynthesis ",5
+"100","TraitTolerant:TemperatureWarming","Glutathione metabolism ",5
+"101","TraitTolerant:TemperatureWarming","Nucleotide excision repair ",5
+"102","TraitTolerant:TemperatureWarming","Pentose and glucuronate interconversions ",5
+"103","TraitTolerant:TemperatureWarming","Protein export ",5
+"104","TraitTolerant:TemperatureWarming","Protein kinases ",5
+"105","TraitTolerant:TemperatureWarming","RNA polymerase ",5
+"106","TraitTolerant:TemperatureWarming","Ubiquinone and other terpenoid-quinone biosynthesis ",5
+"107","TraitTolerant:TemperatureWarming","Antimicrobial resistance genes ",4
+"108","TraitTolerant:TemperatureWarming","Biofilm formation - Vibrio cholerae ",4
+"109","TraitTolerant:TemperatureWarming","Biosynthesis of type II polyketide products ",4
+"110","TraitTolerant:TemperatureWarming","DNA replication proteins ",4
+"111","TraitTolerant:TemperatureWarming","Inositol phosphate metabolism ",4
+"112","TraitTolerant:TemperatureWarming","Lipopolysaccharide biosynthesis proteins ",4
+"113","TraitTolerant:TemperatureWarming","Membrane trafficking ",4
+"114","TraitTolerant:TemperatureWarming","Mycolic acid biosynthesis ",4
+"115","TraitTolerant:TemperatureWarming","Other carbon fixation pathways ",4
+"116","TraitTolerant:TemperatureWarming","Phosphonate and phosphinate metabolism ",4
+"117","TraitTolerant:TemperatureWarming","Proteasome ",4
+"118","TraitTolerant:TemperatureWarming","Riboflavin metabolism ",4
+"119","TraitTolerant:TemperatureWarming","Sulfoquinovose metabolism ",4
+"120","TraitTolerant:TemperatureWarming","Sulfur relay system ",4
+"121","TraitTolerant:TemperatureWarming","Transport",4
+"122","TraitTolerant:TemperatureWarming","Tyrosine metabolism ",4
+"123","TraitTolerant:TemperatureWarming","Valine, leucine and isoleucine degradation ",4
+"124","TraitTolerant:TemperatureWarming","beta-Lactam resistance ",4
+"125","TraitTolerant:TemperatureWarming","Biofilm formation - Pseudomonas aeruginosa ",3
+"126","TraitTolerant:TemperatureWarming","Cutin, suberine and wax biosynthesis ",3
+"127","TraitTolerant:TemperatureWarming","Cytochrome P450 ",3
+"128","TraitTolerant:TemperatureWarming","D-Amino acid metabolism ",3
+"129","TraitTolerant:TemperatureWarming","Flagellar assembly ",3
+"130","TraitTolerant:TemperatureWarming","Glycerolipid metabolism ",3
+"131","TraitTolerant:TemperatureWarming","Homologous recombination ",3
+"132","TraitTolerant:TemperatureWarming","Lipid metabolism",3
+"133","TraitTolerant:TemperatureWarming","Lipoarabinomannan (LAM) biosynthesis ",3
+"134","TraitTolerant:TemperatureWarming","Messenger RNA biogenesis ",3
+"135","TraitTolerant:TemperatureWarming","Phenylalanine, tyrosine and tryptophan biosynthesis ",3
+"136","TraitTolerant:TemperatureWarming","Pinene, camphor and geraniol degradation ",3
+"137","TraitTolerant:TemperatureWarming","Protein processing in endoplasmic reticulum ",3
+"138","TraitTolerant:TemperatureWarming","Retinol metabolism ",3
+"139","TraitTolerant:TemperatureWarming","Steroid biosynthesis ",3
+"140","TraitTolerant:TemperatureWarming","Taurine and hypotaurine metabolism ",3
+"141","TraitTolerant:TemperatureWarming","Translation",3
+"142","TraitTolerant:TemperatureWarming","Tryptophan metabolism ",3
+"143","TraitTolerant:TemperatureWarming","Acarbose and validamycin biosynthesis ",2
+"144","TraitTolerant:TemperatureWarming","Amino acid metabolism",2
+"145","TraitTolerant:TemperatureWarming","Apelin signaling pathway ",2
+"146","TraitTolerant:TemperatureWarming","Arginine biosynthesis ",2
+"147","TraitTolerant:TemperatureWarming","Ascorbate and aldarate metabolism ",2
+"148","TraitTolerant:TemperatureWarming","Basal transcription factors ",2
+"149","TraitTolerant:TemperatureWarming","Biosynthesis of vancomycin group antibiotics ",2
+"150","TraitTolerant:TemperatureWarming","Chloroalkane and chloroalkene degradation ",2
+"151","TraitTolerant:TemperatureWarming","Cofactor metabolism",2
+"152","TraitTolerant:TemperatureWarming","Cornified envelope formation ",2
+"153","TraitTolerant:TemperatureWarming","Endocytosis ",2
+"154","TraitTolerant:TemperatureWarming","Galactose metabolism ",2
+"155","TraitTolerant:TemperatureWarming","Glycosyltransferases ",2
+"156","TraitTolerant:TemperatureWarming","Lipoic acid metabolism ",2
+"157","TraitTolerant:TemperatureWarming","Lysosome biogenesis ",2
+"158","TraitTolerant:TemperatureWarming","MAPK signaling pathway - plant ",2
+"159","TraitTolerant:TemperatureWarming","Nitrotoluene degradation ",2
+"160","TraitTolerant:TemperatureWarming","Non-homologous end-joining ",2
+"161","TraitTolerant:TemperatureWarming","Notch signaling pathway ",2
+"162","TraitTolerant:TemperatureWarming","PI3K-Akt signaling pathway ",2
+"163","TraitTolerant:TemperatureWarming","Peroxisome ",2
+"164","TraitTolerant:TemperatureWarming","Phenylpropanoid biosynthesis ",2
+"165","TraitTolerant:TemperatureWarming","Polycyclic aromatic hydrocarbon degradation ",2
+"166","TraitTolerant:TemperatureWarming","Polyketide sugar unit biosynthesis ",2
+"167","TraitTolerant:TemperatureWarming","Prenyltransferases ",2
+"168","TraitTolerant:TemperatureWarming","Protein phosphatases and associated proteins ",2
+"169","TraitTolerant:TemperatureWarming","Selenocompound metabolism ",2
+"170","TraitTolerant:TemperatureWarming","Sesquiterpenoid and triterpenoid biosynthesis ",2
+"171","TraitTolerant:TemperatureWarming","Spliceosome ",2
+"172","TraitTolerant:TemperatureWarming","Steroid degradation ",2
+"173","TraitTolerant:TemperatureWarming","Transcription",2
+"174","TraitTolerant:TemperatureWarming","Ubiquitin system ",2
+"175","TraitTolerant:TemperatureWarming","Valine, leucine and isoleucine biosynthesis ",2
+"176","TraitTolerant:TemperatureWarming","mRNA surveillance pathway ",2
+"177","TraitTolerant:TemperatureWarming","ATP-dependent chromatin remodeling ",1
+"178","TraitTolerant:TemperatureWarming","Adherens junction ",1
+"179","TraitTolerant:TemperatureWarming","African trypanosomiasis ",1
+"180","TraitTolerant:TemperatureWarming","Arabinogalactan biosynthesis - Mycobacterium ",1
+"181","TraitTolerant:TemperatureWarming","Arachidonic acid metabolism ",1
+"182","TraitTolerant:TemperatureWarming","Autophagy - animal ",1
+"183","TraitTolerant:TemperatureWarming","Bacterial chemotaxis ",1
+"184","TraitTolerant:TemperatureWarming","Bacterial motility proteins ",1
+"185","TraitTolerant:TemperatureWarming","Bacterial toxins ",1
+"186","TraitTolerant:TemperatureWarming","Bile secretion ",1
+"187","TraitTolerant:TemperatureWarming","Biosynthesis of ansamycins ",1
+"188","TraitTolerant:TemperatureWarming","Biosynthesis of siderophore group nonribosomal peptides ",1
+"189","TraitTolerant:TemperatureWarming","Biosynthesis of unsaturated fatty acids ",1
+"190","TraitTolerant:TemperatureWarming","Biosynthesis of various antibiotics ",1
+"191","TraitTolerant:TemperatureWarming","Biosynthesis of various siderophores ",1
+"192","TraitTolerant:TemperatureWarming","Biotin metabolism ",1
+"193","TraitTolerant:TemperatureWarming","Cadherin signaling ",1
+"194","TraitTolerant:TemperatureWarming","Calcium signaling pathway ",1
+"195","TraitTolerant:TemperatureWarming","Caprolactam degradation ",1
+"196","TraitTolerant:TemperatureWarming","Carbohydrate metabolism",1
+"197","TraitTolerant:TemperatureWarming","Cell motility",1
+"198","TraitTolerant:TemperatureWarming","Chemical carcinogenesis - reactive oxygen species ",1
+"199","TraitTolerant:TemperatureWarming","Chlorocyclohexane and chlorobenzene degradation ",1
+"200","TraitTolerant:TemperatureWarming","Cilium and associated proteins ",1
+"201","TraitTolerant:TemperatureWarming","Cobalamin transport and metabolism ",1
+"202","TraitTolerant:TemperatureWarming","Complement and coagulation cascades ",1
+"203","TraitTolerant:TemperatureWarming","Cytoskeleton proteins ",1
+"204","TraitTolerant:TemperatureWarming","Degradation of flavonoids ",1
+"205","TraitTolerant:TemperatureWarming","Dioxin degradation ",1
+"206","TraitTolerant:TemperatureWarming","ECM-receptor interaction ",1
+"207","TraitTolerant:TemperatureWarming","ErbB signaling pathway ",1
+"208","TraitTolerant:TemperatureWarming","Ether lipid metabolism ",1
+"209","TraitTolerant:TemperatureWarming","Exosome ",1
+"210","TraitTolerant:TemperatureWarming","Fanconi anemia pathway ",1
+"211","TraitTolerant:TemperatureWarming","Fluorobenzoate degradation ",1
+"212","TraitTolerant:TemperatureWarming","Glycosaminoglycan binding proteins ",1
+"213","TraitTolerant:TemperatureWarming","Glycosaminoglycan biosynthesis - heparan sulfate / heparin ",1
+"214","TraitTolerant:TemperatureWarming","Glycosphingolipid biosynthesis - lacto and neolacto series ",1
+"215","TraitTolerant:TemperatureWarming","Glycosylphosphatidylinositol (GPI)-anchor biosynthesis ",1
+"216","TraitTolerant:TemperatureWarming","IgSF CAM signaling ",1
+"217","TraitTolerant:TemperatureWarming","Influenza A ",1
+"218","TraitTolerant:TemperatureWarming","Legionellosis ",1
+"219","TraitTolerant:TemperatureWarming","Linoleic acid metabolism ",1
+"220","TraitTolerant:TemperatureWarming","Longevity regulating pathway - multiple species ",1
+"221","TraitTolerant:TemperatureWarming","MAPK signaling pathway ",1
+"222","TraitTolerant:TemperatureWarming","MAPK signaling pathway - fly ",1
+"223","TraitTolerant:TemperatureWarming","MAPK signaling pathway - yeast ",1
+"224","TraitTolerant:TemperatureWarming","Mineral absorption ",1
+"225","TraitTolerant:TemperatureWarming","Mismatch repair ",1
+"226","TraitTolerant:TemperatureWarming","N-Glycan biosynthesis ",1
+"227","TraitTolerant:TemperatureWarming","NOD-like receptor signaling pathway ",1
+"228","TraitTolerant:TemperatureWarming","Necroptosis ",1
+"229","TraitTolerant:TemperatureWarming","Neuroactive ligand-receptor interaction ",1
+"230","TraitTolerant:TemperatureWarming","O-Antigen repeat unit biosynthesis ",1
+"231","TraitTolerant:TemperatureWarming","Parathyroid hormone synthesis, secretion and action ",1
+"232","TraitTolerant:TemperatureWarming","Pathogenic Escherichia coli infection ",1
+"233","TraitTolerant:TemperatureWarming","Penicillin and cephalosporin biosynthesis ",1
+"234","TraitTolerant:TemperatureWarming","Peptidoglycan biosynthesis and degradation proteins ",1
+"235","TraitTolerant:TemperatureWarming","Photosynthesis - antenna proteins ",1
+"236","TraitTolerant:TemperatureWarming","Plant hormone signal transduction ",1
+"237","TraitTolerant:TemperatureWarming","Plant-pathogen interaction ",1
+"238","TraitTolerant:TemperatureWarming","Polycomb repressive complex ",1
+"239","TraitTolerant:TemperatureWarming","Polyketide biosynthesis proteins ",1
+"240","TraitTolerant:TemperatureWarming","Rap1 signaling pathway ",1
+"241","TraitTolerant:TemperatureWarming","Ras signaling pathway ",1
+"242","TraitTolerant:TemperatureWarming","Secondary metabolism",1
+"243","TraitTolerant:TemperatureWarming","Sphingolipid metabolism ",1
+"244","TraitTolerant:TemperatureWarming","Steroid hormone biosynthesis ",1
+"245","TraitTolerant:TemperatureWarming","Tetracycline biosynthesis ",1
+"246","TraitTolerant:TemperatureWarming","Thermogenesis ",1
+"247","TraitTolerant:TemperatureWarming","Tropane, piperidine and pyridine alkaloid biosynthesis ",1
+"248","TraitTolerant:TemperatureWarming","Tuberculosis ",1
+"249","TraitTolerant:TemperatureWarming","Ubiquitin mediated proteolysis ",1
+"250","TraitTolerant:TemperatureWarming","Viral life cycle - HIV-1 ",1
+"251","TraitTolerant:TemperatureWarming","Virion - Ebolavirus, Lyssavirus and Morbillivirus ",1
+"252","TraitTolerant:TemperatureWarming","Xylene degradation ",1
+"253","TraitTolerant:TemperatureWarming","cAMP signaling pathway ",1

@@ -1,0 +1,357 @@
+---
+title: "QIIME2-DADA2"
+author: "Jipeng Luo"
+date: "2026-12-29"
+output: pdf_document
+---
+
+# The raw sequence data of paired-end reads were processed within the QIIME2 environment (release 2020.6),
+# denosing sequences with the DADA2 pipeline
+
+
+```{r}
+# activate miniconda3
+source $HOME/miniconda3/bin/activate
+# activate qiime2
+source activate qiime2-2020.6
+
+## deactivate  qiime2 environment
+conda deactivate qiime2-2020.6
+conda deactivate
+
+# Import the sequence data files into a QIIME 2 artifact
+# The line names in metadata.txt must match those here; the file must be in .txt format.
+qiime tools import \
+--type 'SampleData[PairedEndSequencesWithQuality]' \
+--input-path ./Manifest.txt \
+--output-path paired-end-demux.qza \
+--input-format PairedEndFastqManifestPhred33V2
+
+# Randomly select 10,000 sequences for quality inspection, and check demux.qzv file
+qiime demux summarize \
+--p-n 10000 \
+--i-data paired-end-demux.qza \
+--o-visualization quality10000.qzv
+
+qiime tools view quality10000.qzv
+
+# Do not randomly select sequences for quality inspection, and check demux.qzv file
+qiime demux summarize \
+  --i-data paired-end-demux.qza \
+  --o-visualization demux.qzv 
+
+#using dada2 method to perform sequnces merge and quanlity control steps.
+qiime dada2 denoise-single \
+  --i-demultiplexed-seqs paired-end-demux.qza \
+  --p-trim-left 19 \
+  --p-trunc-len 200 \
+  --o-representative-sequences rep-seqs-dada2.qza \
+  --o-table table-dada2.qza \
+  --o-denoising-stats stats-dada2.qza
+  
+# Method for removing the forward and reverse primers: After subtracting the combined lengths of the two primers from the total length of the double-ended sequence, the remaining base pair length must be greater than 20 bp for assembly to occur.
+# The first cut-off points were 242 and 240 p, and the length of the V3-V4 amplified fragment was approximately 465 p.
+qiime dada2 denoise-paired \
+  --i-demultiplexed-seqs paired-end-demux.qza \
+  --p-trim-left-f 19 \
+  --p-trim-left-r 20 \
+  --p-trunc-len-f 249 \
+  --p-trunc-len-r 230 \
+  --o-representative-sequences rep-seqs-dada2.qza \
+  --o-table table-dada2.qza \
+  --o-denoising-stats stats-dada2.qza
+```
+
+
+
+```{r}
+# Compile the data after noise reduction
+# ransform the dada2.qza into visual file
+qiime metadata tabulate \
+  --m-input-file stats-dada2.qza \
+  --o-visualization stats-dada2.qzv
+  
+# view the results
+qiime tools view stats-dada2.qzv
+
+# rename files
+mv rep-seqs-dada2.qza rep-seqs.qza
+mv table-dada2.qza table.qza
+
+# feature table
+qiime feature-table summarize \
+  --i-table table.qza \
+  --o-visualization table.qzv \
+  --m-sample-metadata-file metadata.txt
+  
+qiime tools view table.qzv
+
+# check the representative sequences
+qiime feature-table tabulate-seqs \
+  --i-data rep-seqs.qza \
+  --o-visualization rep-seqs.qzv
+  
+qiime tools export \
+--input-path rep-seqs.qza \
+--output-path rep-seqs
+
+# calculating the tree file
+qiime phylogeny align-to-tree-mafft-fasttree \
+  --i-sequences rep-seqs.qza \
+  --o-alignment aligned-rep-seqs.qza \
+  --o-masked-alignment masked-aligned-rep-seqs.qza \
+  --o-tree rooted-tree.qza \
+  --o-rooted-tree rooted-tree.qza
+  
+qiime phylogeny align-to-tree-mafft-fasttree \
+  --i-sequences rep-seqs.qza \
+  --o-alignment aligned-rep-seqs.qza \
+  --o-masked-alignment masked-aligned-rep-seqs.qza \
+  --o-tree unrooted-tree.qza \
+  --o-rooted-tree unrooted-tree.qza
+  
+qiime tools export \
+--input-path rooted-tree.qza \
+--output-path taxonomy-silva
+
+# calculating the alpha-diversity
+qiime diversity core-metrics-phylogenetic \
+  --i-phylogeny rooted-tree.qza \
+  --i-table table.qza \
+  --p-sampling-depth 34414 \
+  --m-metadata-file metadata.txt \
+  --output-dir core-metrics-results
+  
+# exporting observed species 
+qiime tools export \
+--input-path core-metrics-results/observed_features_vector.qza \
+--output-path a-diversity/observed_ASV
+
+# exporting evenness 
+qiime tools export \
+--input-path core-metrics-results/evenness_vector.qza \
+--output-path a-diversity/evenness
+
+# exporting Shannon diversity
+qiime tools export \
+--input-path core-metrics-results/shannon_vector.qza \
+--output-path a-diversity/shannon
+# exporting Faith_pd
+
+qiime tools export \
+--input-path core-metrics-results/faith_pd_vector.qza \
+--output-path a-diversity/Faith_pd
+
+# Analysis of Between-Group Differences in Diversity；calculating the within-group difference of Faith_pd.
+qiime diversity alpha-group-significance \
+  --i-alpha-diversity core-metrics-results/faith_pd_vector.qza \
+  --m-metadata-file metadata.txt \
+  --o-visualization core-metrics-results/faith-pd-group-significance.qzv
+
+qiime tools view core-metrics-results/faith-pd-group-significance.qzv
+
+# calculating the within-group difference of Evenness.
+qiime diversity alpha-group-significance \
+  --i-alpha-diversity core-metrics-results/evenness_vector.qza \
+  --m-metadata-file metadata.txt \
+  --o-visualization core-metrics-results/evenness-group-significance.qzv
+  
+# calculating the within-group difference of Shannon
+qiime diversity alpha-group-significance \
+  --i-alpha-diversity core-metrics-results/shannon_vector.qza \
+  --m-metadata-file metadata.txt \
+  --o-visualization core-metrics-results/shannon-group-significance.qzv
+
+qiime tools view core-metrics-results/shannon-group-significance.qzv
+
+# calculating the within-group difference of observed_ASV
+qiime diversity alpha-group-significance \
+  --i-alpha-diversity core-metrics-results/observed_features_vector.qza \
+  --m-metadata-file metadata.txt \
+  --o-visualization core-metrics-results/observed-group-significance.qzv
+
+qiime tools view core-metrics-results/observed-group-significance.qzv
+
+# Export data on differences in alpha diversity between groups
+qiime tools export \
+--input-path core-metrics-results/observed-group-significance.qzv \
+--output-path a-diversity/observed.ASV_difference
+
+# Export Bray-Curtis, weighted UniFrac, unweighted UniFrac distance
+qiime tools export \
+--input-path core-metrics-results/bray_curtis_distance_matrix.qza \
+--output-path beta-diversity/Bray-Curtis
+
+# Export unweighted UniFrac
+qiime tools export \
+--input-path core-metrics-results/unweighted_unifrac_distance_matrix.qza \
+--output-path beta-diversity/unweighted_unifrac
+
+# Export weighted UniFrac
+qiime tools export \
+--input-path core-metrics-results/weighted_unifrac_distance_matrix.qza \
+--output-path beta-diversity/weighted_unifrac
+
+
+# Calculating the statistical significance of UniFrac distances between genotype groups
+qiime diversity beta-group-significance \
+  --i-distance-matrix core-metrics-results/unweighted_unifrac_distance_matrix.qza \
+  --m-metadata-file metadata.txt \
+  --m-metadata-column Genotype\
+  --o-visualization core-metrics-results/unweighted-unifrac-Genotype-significance.qzv \
+  --p-pairwise
+  
+qiime tools export \
+--input-path core-metrics-results/unweighted-unifrac-Genotype-significance.qzv  \
+--output-path beta-diversity/Genotype-difference-UUF
+
+qiime tools view core-metrics-results/unweighted-unifrac-Genotype-significance.qzv
+
+# Calculate the statistical difference in UniFrac distances between groups based on Temperature
+qiime diversity beta-group-significance \
+  --i-distance-matrix core-metrics-results/weighted_unifrac_distance_matrix.qza \
+  --m-metadata-file metadata.txt \
+  --m-metadata-column Temperature\
+  --o-visualization core-metrics-results/weighted-unifrac-Temperature-significance.qzv \
+  --p-pairwise
+  
+qiime tools export \
+--input-path core-metrics-results/weighted-unifrac-Temperature-significance.qzv  \
+--output-path beta-diversity/Temperature-difference-WUF
+
+qiime tools view core-metrics-results/weighted-unifrac-Temperature-significance.qzv
+
+```
+
+
+```{r}
+# Rarefaction analysis
+qiime diversity alpha-rarefaction \
+  --i-table table.qza \
+  --i-phylogeny rooted-tree.qza \
+  --p-max-depth 25000 \
+  --m-metadata-file metadata.txt \
+  --o-visualization alpha-rarefaction.qzv
+  
+qiime tools export \
+--input-path alpha-rarefaction.qzv \
+--output-path rarefaction
+
+
+# Assign taxonomy to the sequences with silva-132-99-nb-classifier.qza
+qiime feature-classifier classify-sklearn \
+  --i-classifier silva-138-99-nb-classifier.qza \
+  --i-reads rep-seqs.qza \
+  --o-classification taxonomy-silva-02.qza
+
+qiime metadata tabulate \
+  --m-input-file taxonomy-silva-02.qza \
+  --o-visualization taxonomy-silva-02.qzv
+
+qiime tools view taxonomy-silva-02.qzv
+
+# barplot of taxonomy
+qiime taxa barplot \
+  --i-table table.qza \
+  --i-taxonomy taxonomy-silva-02.qza \
+  --m-metadata-file metadata.txt \
+  --o-visualization taxa-bar-plots-silva.qzv
+
+qiime tools view taxa-bar-plots-silva.qzv
+
+# export taxonomic table
+qiime tools export \
+--input-path taxonomy-silva/taxonomy.qza \
+--output-path taxonomy-silva/taxo
+
+# export barplot data
+qiime tools export \
+--input-path taxonomy-silva/taxa-bar-plots-silva.qzv \
+--output-path taxonomy-silva/taxo-bar-plot
+
+
+# Statistical Taxonomic Information
+# Differential abundance testing with ANCOM; filter out specific samples
+qiime feature-table filter-samples \
+  --i-table table.qza \
+  --m-metadata-file metadata.txt \
+  --p-where "Genotype='pif4.101'" \
+  --o-filtered-table differential_abundance/pif4-differential-abundance.qza
+  
+qiime tools export \
+--input-path differential_abundance/pif4-differential-abundance.qza \
+--output-path differential_abundance/pif4-differ.abund
+
+qiime metadata tabulate \
+  --m-input-file differential_abundance/pif4-differential-abundance.qza \
+  --o-visualization differential_abundance/pif4-differential-abundance.qzv
+
+qiime tools view differential_abundance/pif4-differential-abundance.qzv
+
+# building the composition artifact
+qiime composition add-pseudocount \
+  --i-table table.qza \
+  --o-composition-table composition-table.qza
+
+#run ANCOM on the treatment to determine what features differ in abundance 
+qiime composition ancom \
+  --i-table composition-table.qza \
+  --m-metadata-file metadata.txt \
+  --m-metadata-column Temperature \
+  --o-visualization ancom-Temperature.qzv
+  
+qiime tools view ancom-Temperature.qzv
+
+# Perform differential abund. test at a specific taxonomic level
+# step1; Statistical Tables on Phylum, Class, Order, Family, and Genus
+qiime taxa collapse \
+  --i-table table.qza \
+  --i-taxonomy taxonomy-gg-13-8.qza \
+  --p-level 6 \
+  --o-collapsed-table taxonomy-gg/table-L6-taxa.qza
+
+#  Export Tables by Taxonomic Category
+qiime tools export \
+--input-path taxonomy-gg/table-L6-taxa.qza \
+--output-path taxonomy-gg/genus-table
+
+# step2
+qiime composition add-pseudocount \
+  --i-table taxonomy-silva/table-L6-taxa.qza \
+  --o-composition-table taxonomy-silva/comp-table-L6.qza
+
+# step3
+qiime composition ancom \
+  --i-table taxonomy-silva/comp-table-L6.qza \
+  --m-metadata-file metadata.txt \
+  --m-metadata-column Genotype \
+  --o-visualization taxonomy-silva/L6-ancom-genotype.qzv
+  
+qiime tools export \
+--input-path taxonomy-silva/L6-ancom-genotype.qzv \
+--output-path differ/genus-ancom-genotype
+
+# Export feature table
+qiime tools export \
+ --input-path table.qza \
+--output-path featuretable
+
+# Convert .biom file into .txt file
+biom convert -i featuretable/feature-table.biom -o featuretable/feature-table.txt --to-tsv --header-key taxonomy
+
+biom convert -i taxonomy-gg/genus-table/feature-table.biom -o taxonomy-gg/genus-table/feature-table.txt --to-tsv --header-key taxonomy
+
+# Convert .biom file into .txt file
+biom convert -i differ/feature-table.biom -o differ/feature-table-l5.txt --to-tsv --header-key taxonomy
+
+# Exporting data
+qiime tools export \
+--input-path taxonomy-silva-515f-806.qza \
+--output-path taxonomy-silva
+```
+
+
+```{r}
+
+```
+
